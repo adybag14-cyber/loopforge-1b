@@ -3,8 +3,11 @@
 **End-to-End Open-Source 1B Looped & Dense Transformer Training Studio GUI** — design, train, benchmark, and chat with **330M×3 Looped**, **200M×5 Looped**, and **1B Dense** transformers from scratch on a single consumer 24 GB GPU (RTX 4090) using **Hybrid Muon + AdamW**, **torch.compile + Triton**, **WSD + Ultra-HQ Curriculum Annealing**, and 100% open-source datasets.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
+[![HuggingFace Models](https://img.shields.io/badge/HuggingFace-Tdamre%2FLoopForge--1B-ffd21e.svg)](https://huggingface.co/Tdamre/LoopForge-1B)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch 2.4+](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
+
+> **Pretrained Weights (`v1.0.0`, Apache 2.0):** All 4 trained `bf16` Safetensors checkpoints (`champion-1b-chrono-200m-x5`, `arena-chrono-200m-x5`, `arena-chrono-330m-x3`, `arena-dense-1b`) are available on HuggingFace at **[`Tdamre/LoopForge-1B`](https://huggingface.co/Tdamre/LoopForge-1B)** (`hf download Tdamre/LoopForge-1B --include "champion-1b-chrono-200m-x5/*" "arena-*/*" --local-dir runs`).
 
 ---
 
