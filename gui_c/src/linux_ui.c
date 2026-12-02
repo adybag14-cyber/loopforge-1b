@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0.
  */
 #ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
 
 #include <gtk/gtk.h>
 #include <cairo.h>

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "ipc.h"
@@ -119,7 +120,8 @@ void lf_ipc_stop(LFIpcClient *c) {
     if (c->alive) lf_ipc_send(c, "{\"cmd\":\"quit\"}");
     if (c->fd_in >= 0) { close(c->fd_in); c->fd_in = -1; }
     if (c->pid > 0) {
-        usleep(200000);
+        struct timespec ts = { 0, 200000000L };
+        nanosleep(&ts, NULL);
         int st = 0;
         if (waitpid(c->pid, &st, WNOHANG) == 0) {
             kill(c->pid, SIGTERM);
