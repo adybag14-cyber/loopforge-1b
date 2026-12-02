@@ -1,0 +1,124 @@
+{
+  "run_name": "champion-1b-chrono-200m-x5",
+  "model_name": "chrono-200m-x5",
+  "param_stats": {
+    "unique_params": 203146551,
+    "unique_params_m": 203.15,
+    "effective_params": 706591031,
+    "effective_params_m": 706.59,
+    "unique_layers": 5,
+    "effective_layers": 25,
+    "n_loops": 5
+  },
+  "fineweb_edu_val": {
+    "loss": 4.1984,
+    "ppl": 66.58,
+    "tokens_evaluated": 196608
+  },
+  "wikitext103_test": {
+    "loss": 5.0509,
+    "ppl": 156.17,
+    "tokens_evaluated": 196608
+  },
+  "hellaswag_200": {
+    "correct_raw": 69,
+    "correct_norm": 68,
+    "total": 200,
+    "acc_raw_pct": 34.5,
+    "acc_norm_pct": 34.0
+  },
+  "arc_easy_200": {
+    "correct_raw": 77,
+    "correct_norm": 47,
+    "total": 200,
+    "acc_raw_pct": 38.5,
+    "acc_norm_pct": 23.5
+  },
+  "test_time_loop_scaling": [
+    {
+      "loops": 1,
+      "effective_layers": 5,
+      "val_loss": 28.7702,
+      "val_ppl": 485165195.41,
+      "eval_tok_s": 158840.9
+    },
+    {
+      "loops": 2,
+      "effective_layers": 10,
+      "val_loss": 15.6232,
+      "val_ppl": 6096214.37,
+      "eval_tok_s": 98982.6
+    },
+    {
+      "loops": 3,
+      "effective_layers": 15,
+      "val_loss": 9.7842,
+      "val_ppl": 17751.59,
+      "eval_tok_s": 72436.5
+    },
+    {
+      "loops": 4,
+      "effective_layers": 20,
+      "val_loss": 5.152,
+      "val_ppl": 172.77,
+      "eval_tok_s": 56283.0
+    },
+    {
+      "loops": 5,
+      "effective_layers": 25,
+      "val_loss": 4.165,
+      "val_ppl": 64.39,
+      "eval_tok_s": 53745.1
+    },
+    {
+      "loops": 6,
+      "effective_layers": 30,
+      "val_loss": 4.6176,
+      "val_ppl": 101.26,
+      "eval_tok_s": 43907.7
+    },
+    {
+      "loops": 7,
+      "effective_layers": 35,
+      "val_loss": 5.9047,
+      "val_ppl": 366.75,
+      "eval_tok_s": 33942.3
+    }
+  ],
+  "eval_elapsed_s": 72.3,
+  "sample_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+      "completion": " the process of photosynthesis involves the breakdown of carbon dioxide and water in the form of glucose.\n- The process by which the glucose molecule works is called the photosynthesis process.\n- The process by which the glucose molecule reacts with the oxygen atoms is called photosynthesis.\n- The process by which the cells convert sunlight to glucose.\n- The reaction takes place when the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n-",
+      "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, the process of photosynthesis involves the breakdown of carbon dioxide and water in the form of glucose.\n- The process by which the glucose molecule works is called the photosynthesis process.\n- The process by which the glucose molecule reacts with the oxygen atoms is called photosynthesis.\n- The process by which the cells convert sunlight to glucose.\n- The reaction takes place when the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n-",
+      "prompt_tokens": 17,
+      "generated_tokens": 110,
+      "prefill_ms": 48.0,
+      "decode_tok_s": 27.0,
+      "active_loops": 5,
+      "effective_layers": 25
+    },
+    {
+      "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+      "completion": " the data is not fixed. The result is the same rate of analysis.\nThe actual results are similar to the expected result for each set of data. The result is a very different error. The result is a bit more complicated than the expected results because it is not easy to do in that particular data. The difference in the results can be quite different from the true results.\nIn general, the result is a bit more complex and the result is a bit more complex. The result is a bit more complex than the expected results. The result",
+      "full_text": "In computer science, a hash table achieves O(1) average lookup time because the data is not fixed. The result is the same rate of analysis.\nThe actual results are similar to the expected result for each set of data. The result is a very different error. The result is a bit more complicated than the expected results because it is not easy to do in that particular data. The difference in the results can be quite different from the true results.\nIn general, the result is a bit more complex and the result is a bit more complex. The result is a bit more complex than the expected results. The result",
+      "prompt_tokens": 16,
+      "generated_tokens": 110,
+      "prefill_ms": 33.1,
+      "decode_tok_s": 27.8,
+      "active_loops": 5,
+      "effective_layers": 25
+    },
+    {
+      "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+      "completion": " the economic revolution, but in the late 19th century, the development of a new social system began to evolve into a new era.\nThe American Revolution saw the rise of the British Empire, which was an attempt at a successful European empire. Its success was a long-lived political, economic, and cultural movement, and it soon became the focus of the colonial era. It was a time of rapid growth and revolution, and in the early 1900s, the British Empire had become the dominant nation in the British Empire.\nThe period of the",
+      "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by the economic revolution, but in the late 19th century, the development of a new social system began to evolve into a new era.\nThe American Revolution saw the rise of the British Empire, which was an attempt at a successful European empire. Its success was a long-lived political, economic, and cultural movement, and it soon became the focus of the colonial era. It was a time of rapid growth and revolution, and in the early 1900s, the British Empire had become the dominant nation in the British Empire.\nThe period of the",
+      "prompt_tokens": 15,
+      "generated_tokens": 110,
+      "prefill_ms": 33.1,
+      "decode_tok_s": 27.8,
+      "active_loops": 5,
+      "effective_layers": 25
+    }
+  ]
+}

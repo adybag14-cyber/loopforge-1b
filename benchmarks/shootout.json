@@ -1,0 +1,354 @@
+[
+  {
+    "summary": {
+      "run_name": "arena-chrono-330m-x3",
+      "model_name": "chrono-330m-x3",
+      "param_stats": {
+        "unique_params": 329001535,
+        "unique_params_m": 329.0,
+        "effective_params": 832446015,
+        "effective_params_m": 832.45,
+        "unique_layers": 10,
+        "effective_layers": 30,
+        "n_loops": 3
+      },
+      "est_stats": {
+        "name": "chrono-330m-x3",
+        "unique_params": 328999999,
+        "unique_params_m": 329.0,
+        "effective_params": 832444479,
+        "effective_params_m": 832.44,
+        "non_emb_unique_m": 251.72,
+        "non_emb_effective_m": 755.17,
+        "unique_layers": 10,
+        "effective_layers": 30,
+        "n_loops": 3,
+        "gflops_per_tok": 5.56,
+        "est_vram_gb": 9.66,
+        "weight_sharing_ratio": 2.53
+      },
+      "steps_completed": 200,
+      "tokens_seen": 6553600,
+      "tokens_seen_m": 6.55,
+      "elapsed_s": 515.0,
+      "avg_tok_s": 12725.4,
+      "avg_mfu_pct": 21.4,
+      "peak_vram_gb": 15.49,
+      "final_val_loss": 5.0917,
+      "final_val_ppl": 162.67,
+      "best_val_loss": 5.0917,
+      "best_val_ppl": 162.67,
+      "best_step": 200,
+      "loop_deltas": [
+        1.5225,
+        0.7716,
+        0.6655
+      ],
+      "optimizer": "muon",
+      "stopped_early": false,
+      "run_dir": "runs/arena-chrono-330m-x3"
+    },
+    "eval": {
+      "run_name": "arena-chrono-330m-x3",
+      "model_name": "chrono-330m-x3",
+      "param_stats": {
+        "unique_params": 329001535,
+        "unique_params_m": 329.0,
+        "effective_params": 832446015,
+        "effective_params_m": 832.45,
+        "unique_layers": 10,
+        "effective_layers": 30,
+        "n_loops": 3
+      },
+      "fineweb_edu_val": {
+        "loss": 5.0548,
+        "ppl": 156.78,
+        "tokens_evaluated": 196608
+      },
+      "wikitext103_test": {
+        "loss": 6.7148,
+        "ppl": 824.56,
+        "tokens_evaluated": 196608
+      },
+      "hellaswag_200": {
+        "correct_raw": 64,
+        "correct_norm": 57,
+        "total": 200,
+        "acc_raw_pct": 32.0,
+        "acc_norm_pct": 28.5
+      },
+      "arc_easy_200": {
+        "correct_raw": 65,
+        "correct_norm": 35,
+        "total": 200,
+        "acc_raw_pct": 32.5,
+        "acc_norm_pct": 17.5
+      },
+      "test_time_loop_scaling": [
+        {
+          "loops": 1,
+          "effective_layers": 10,
+          "val_loss": 15.8379,
+          "val_ppl": 7556301.98,
+          "eval_tok_s": 99040.3
+        },
+        {
+          "loops": 2,
+          "effective_layers": 20,
+          "val_loss": 6.1931,
+          "val_ppl": 489.35,
+          "eval_tok_s": 68682.0
+        },
+        {
+          "loops": 3,
+          "effective_layers": 30,
+          "val_loss": 5.0917,
+          "val_ppl": 162.67,
+          "eval_tok_s": 40480.5
+        },
+        {
+          "loops": 4,
+          "effective_layers": 40,
+          "val_loss": 5.4813,
+          "val_ppl": 240.15,
+          "eval_tok_s": 30449.1
+        },
+        {
+          "loops": 5,
+          "effective_layers": 50,
+          "val_loss": 6.3532,
+          "val_ppl": 574.32,
+          "eval_tok_s": 26583.7
+        }
+      ],
+      "eval_elapsed_s": 85.1
+    }
+  },
+  {
+    "summary": {
+      "run_name": "arena-chrono-200m-x5",
+      "model_name": "chrono-200m-x5",
+      "param_stats": {
+        "unique_params": 203146551,
+        "unique_params_m": 203.15,
+        "effective_params": 706591031,
+        "effective_params_m": 706.59,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5
+      },
+      "est_stats": {
+        "name": "chrono-200m-x5",
+        "unique_params": 203145015,
+        "unique_params_m": 203.15,
+        "effective_params": 706589495,
+        "effective_params_m": 706.59,
+        "non_emb_unique_m": 125.86,
+        "non_emb_effective_m": 629.31,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5,
+        "gflops_per_tok": 4.71,
+        "est_vram_gb": 7.67,
+        "weight_sharing_ratio": 3.48
+      },
+      "steps_completed": 235,
+      "tokens_seen": 7700480,
+      "tokens_seen_m": 7.7,
+      "elapsed_s": 503.6,
+      "avg_tok_s": 15290.9,
+      "avg_mfu_pct": 21.8,
+      "peak_vram_gb": 12.85,
+      "final_val_loss": 4.956,
+      "final_val_ppl": 142.03,
+      "best_val_loss": 4.956,
+      "best_val_ppl": 142.02,
+      "best_step": 235,
+      "loop_deltas": [
+        0.9881,
+        0.5078,
+        0.3998,
+        0.4989,
+        0.4235
+      ],
+      "optimizer": "muon",
+      "stopped_early": false,
+      "run_dir": "runs/arena-chrono-200m-x5"
+    },
+    "eval": {
+      "run_name": "arena-chrono-200m-x5",
+      "model_name": "chrono-200m-x5",
+      "param_stats": {
+        "unique_params": 203146551,
+        "unique_params_m": 203.15,
+        "effective_params": 706591031,
+        "effective_params_m": 706.59,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5
+      },
+      "fineweb_edu_val": {
+        "loss": 4.9197,
+        "ppl": 136.96,
+        "tokens_evaluated": 196608
+      },
+      "wikitext103_test": {
+        "loss": 6.5574,
+        "ppl": 704.46,
+        "tokens_evaluated": 196608
+      },
+      "hellaswag_200": {
+        "correct_raw": 65,
+        "correct_norm": 60,
+        "total": 200,
+        "acc_raw_pct": 32.5,
+        "acc_norm_pct": 30.0
+      },
+      "arc_easy_200": {
+        "correct_raw": 56,
+        "correct_norm": 35,
+        "total": 200,
+        "acc_raw_pct": 28.0,
+        "acc_norm_pct": 17.5
+      },
+      "test_time_loop_scaling": [
+        {
+          "loops": 1,
+          "effective_layers": 5,
+          "val_loss": 23.5812,
+          "val_ppl": 485165195.41,
+          "eval_tok_s": 157653.6
+        },
+        {
+          "loops": 2,
+          "effective_layers": 10,
+          "val_loss": 13.7894,
+          "val_ppl": 974205.87,
+          "eval_tok_s": 104202.1
+        },
+        {
+          "loops": 3,
+          "effective_layers": 15,
+          "val_loss": 7.9074,
+          "val_ppl": 2717.34,
+          "eval_tok_s": 70467.7
+        },
+        {
+          "loops": 4,
+          "effective_layers": 20,
+          "val_loss": 5.3224,
+          "val_ppl": 204.88,
+          "eval_tok_s": 63723.8
+        },
+        {
+          "loops": 5,
+          "effective_layers": 25,
+          "val_loss": 4.9561,
+          "val_ppl": 142.04,
+          "eval_tok_s": 47820.1
+        },
+        {
+          "loops": 6,
+          "effective_layers": 30,
+          "val_loss": 5.1987,
+          "val_ppl": 181.03,
+          "eval_tok_s": 39779.4
+        },
+        {
+          "loops": 7,
+          "effective_layers": 35,
+          "val_loss": 5.8155,
+          "val_ppl": 335.46,
+          "eval_tok_s": 34160.8
+        }
+      ],
+      "eval_elapsed_s": 72.5
+    }
+  },
+  {
+    "summary": {
+      "run_name": "arena-dense-1b",
+      "model_name": "dense-1b",
+      "param_stats": {
+        "unique_params": 1004971008,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004971008,
+        "effective_params_m": 1004.97,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1
+      },
+      "est_stats": {
+        "name": "dense-1b",
+        "unique_params": 1004968960,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004968960,
+        "effective_params_m": 1004.97,
+        "non_emb_unique_m": 901.94,
+        "non_emb_effective_m": 901.94,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1,
+        "gflops_per_tok": 6.53,
+        "est_vram_gb": 11.93,
+        "weight_sharing_ratio": 1.0
+      },
+      "steps_completed": 155,
+      "tokens_seen": 5079040,
+      "tokens_seen_m": 5.08,
+      "elapsed_s": 593.2,
+      "avg_tok_s": 8562.1,
+      "avg_mfu_pct": 16.9,
+      "peak_vram_gb": 15.34,
+      "final_val_loss": 5.2144,
+      "final_val_ppl": 183.89,
+      "best_val_loss": 5.2144,
+      "best_val_ppl": 183.9,
+      "best_step": 155,
+      "loop_deltas": [
+        4.7944
+      ],
+      "optimizer": "muon",
+      "stopped_early": false,
+      "run_dir": "runs/arena-dense-1b"
+    },
+    "eval": {
+      "run_name": "arena-dense-1b",
+      "model_name": "dense-1b",
+      "param_stats": {
+        "unique_params": 1004971008,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004971008,
+        "effective_params_m": 1004.97,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1
+      },
+      "fineweb_edu_val": {
+        "loss": 5.1935,
+        "ppl": 180.09,
+        "tokens_evaluated": 196608
+      },
+      "wikitext103_test": {
+        "loss": 6.8578,
+        "ppl": 951.3,
+        "tokens_evaluated": 196608
+      },
+      "hellaswag_200": {
+        "correct_raw": 59,
+        "correct_norm": 58,
+        "total": 200,
+        "acc_raw_pct": 29.5,
+        "acc_norm_pct": 29.0
+      },
+      "arc_easy_200": {
+        "correct_raw": 64,
+        "correct_norm": 40,
+        "total": 200,
+        "acc_raw_pct": 32.0,
+        "acc_norm_pct": 20.0
+      },
+      "eval_elapsed_s": 58.1
+    }
+  }
+]

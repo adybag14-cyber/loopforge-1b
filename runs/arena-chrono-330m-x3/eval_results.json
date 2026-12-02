@@ -1,0 +1,75 @@
+{
+  "run_name": "arena-chrono-330m-x3",
+  "model_name": "chrono-330m-x3",
+  "param_stats": {
+    "unique_params": 329001535,
+    "unique_params_m": 329.0,
+    "effective_params": 832446015,
+    "effective_params_m": 832.45,
+    "unique_layers": 10,
+    "effective_layers": 30,
+    "n_loops": 3
+  },
+  "fineweb_edu_val": {
+    "loss": 5.0548,
+    "ppl": 156.78,
+    "tokens_evaluated": 196608
+  },
+  "wikitext103_test": {
+    "loss": 6.7148,
+    "ppl": 824.56,
+    "tokens_evaluated": 196608
+  },
+  "hellaswag_200": {
+    "correct_raw": 64,
+    "correct_norm": 57,
+    "total": 200,
+    "acc_raw_pct": 32.0,
+    "acc_norm_pct": 28.5
+  },
+  "arc_easy_200": {
+    "correct_raw": 65,
+    "correct_norm": 35,
+    "total": 200,
+    "acc_raw_pct": 32.5,
+    "acc_norm_pct": 17.5
+  },
+  "test_time_loop_scaling": [
+    {
+      "loops": 1,
+      "effective_layers": 10,
+      "val_loss": 15.8379,
+      "val_ppl": 7556301.98,
+      "eval_tok_s": 99040.3
+    },
+    {
+      "loops": 2,
+      "effective_layers": 20,
+      "val_loss": 6.1931,
+      "val_ppl": 489.35,
+      "eval_tok_s": 68682.0
+    },
+    {
+      "loops": 3,
+      "effective_layers": 30,
+      "val_loss": 5.0917,
+      "val_ppl": 162.67,
+      "eval_tok_s": 40480.5
+    },
+    {
+      "loops": 4,
+      "effective_layers": 40,
+      "val_loss": 5.4813,
+      "val_ppl": 240.15,
+      "eval_tok_s": 30449.1
+    },
+    {
+      "loops": 5,
+      "effective_layers": 50,
+      "val_loss": 6.3532,
+      "val_ppl": 574.32,
+      "eval_tok_s": 26583.7
+    }
+  ],
+  "eval_elapsed_s": 85.1
+}

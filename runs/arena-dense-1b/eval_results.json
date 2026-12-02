@@ -1,0 +1,38 @@
+{
+  "run_name": "arena-dense-1b",
+  "model_name": "dense-1b",
+  "param_stats": {
+    "unique_params": 1004971008,
+    "unique_params_m": 1004.97,
+    "effective_params": 1004971008,
+    "effective_params_m": 1004.97,
+    "unique_layers": 20,
+    "effective_layers": 20,
+    "n_loops": 1
+  },
+  "fineweb_edu_val": {
+    "loss": 5.1935,
+    "ppl": 180.09,
+    "tokens_evaluated": 196608
+  },
+  "wikitext103_test": {
+    "loss": 6.8578,
+    "ppl": 951.3,
+    "tokens_evaluated": 196608
+  },
+  "hellaswag_200": {
+    "correct_raw": 59,
+    "correct_norm": 58,
+    "total": 200,
+    "acc_raw_pct": 29.5,
+    "acc_norm_pct": 29.0
+  },
+  "arc_easy_200": {
+    "correct_raw": 64,
+    "correct_norm": 40,
+    "total": 200,
+    "acc_raw_pct": 32.0,
+    "acc_norm_pct": 20.0
+  },
+  "eval_elapsed_s": 58.1
+}

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoopForge-1B Studio — End-to-End 1B Looped &amp; Dense Transformer Trainer</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0f1624;
+    --panel: #131c2e;
+    --panel2: #182338;
+    --border: #24324d;
+    --text: #e6edf7;
+    --muted: #8ea0bd;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 85% -10%, rgba(56,189,248,0.09), transparent 60%),
+                radial-gradient(900px 500px at 10% 110%, rgba(167,139,250,0.08), transparent 60%),
+                var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px;
+    background: rgba(15, 22, 36, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #a78bfa 55%, #34d399);
+    display: grid; place-items: center; font-weight: 800; color: #08101c; font-size: 16px;
+    box-shadow: 0 0 22px rgba(56,189,248,0.35);
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand small { color: var(--muted); font-size: 11.5px; display: block; }
+  .telemetry-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-family: var(--mono);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.running { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 1.3s infinite; }
+  .dot.paused { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  nav.tabs {
+    display: flex; gap: 6px; padding: 10px 22px; background: var(--bg2);
+    border-bottom: 1px solid var(--border); overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab-btn.active {
+    color: #fff; background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.18));
+    border-color: rgba(56,189,248,0.45);
+  }
+
+  main { padding: 20px 22px 40px; max-width: 1520px; width: 100%; margin: 0 auto; flex: 1; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-asym { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 1120px) { .grid-asym, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+  }
+  .card h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+
+  .preset-card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; cursor: pointer; transition: all 0.16s; position: relative;
+  }
+  .preset-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .preset-card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 8px 24px rgba(56,189,248,0.14); }
+  .preset-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    font-size: 10.5px; font-family: var(--mono); padding: 2px 8px; border-radius: 999px;
+    font-weight: 600; border: 1px solid transparent;
+  }
+  .badge.cyan { background: rgba(56,189,248,0.15); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
+  .badge.violet { background: rgba(167,139,250,0.15); color: var(--violet); border-color: rgba(167,139,250,0.35); }
+  .badge.amber { background: rgba(251,191,36,0.15); color: var(--amber); border-color: rgba(251,191,36,0.35); }
+  .badge.emerald { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.35); }
+  .badge.rose { background: rgba(251,113,133,0.15); color: var(--rose); border-color: rgba(251,113,133,0.35); }
+
+  .stat-tile {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat-val { font-size: 20px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .field input, .field select, .field textarea {
+    background: #0b111d; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: var(--mono);
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cyan); }
+  .check-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .check-row label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); cursor: pointer; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--cyan); background: #1e2c46; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #6366f1); border-color: transparent; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.success { background: linear-gradient(135deg, #059669, #10b981); border-color: transparent; color: #04130d; font-weight: 700; }
+  .btn.warn { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.45); color: var(--amber); }
+  .btn.danger { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: var(--rose); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .vram-bar-wrap { background: #0a101b; border: 1px solid var(--border); border-radius: 8px; height: 14px; overflow: hidden; margin-top: 6px; }
+  .vram-bar { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.25s; }
+
+  .canvas-wrap { position: relative; width: 100%; height: 270px; background: #0a101b; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .canvas-wrap.tall { height: 320px; }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  .log-box {
+    background: #070b12; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; height: 210px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: #b7c9e2;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(255,255,255,0.02); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:hover td { background: rgba(56,189,248,0.04); }
+  tr.champion-row td { background: rgba(52,211,153,0.07); }
+
+  .preview-snippet {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: #080d16; padding: 8px; border-radius: 6px; margin-top: 6px;
+    max-height: 68px; overflow: hidden; line-height: 1.4;
+  }
+
+  .gen-output {
+    background: #070b13; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; min-height: 220px; white-space: pre-wrap; font-family: var(--sans);
+    font-size: 14px; line-height: 1.65; color: #eef4fc;
+  }
+  .gen-prompt-part { color: var(--cyan); font-weight: 600; }
+  .svg-stage {
+    background: #090e19; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 265px;
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; background: #17243b;
+    border: 1px solid var(--cyan); color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 12.5px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); z-index: 90;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  .mt-14 { margin-top: 14px; }
+  .mb-12 { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">LF</div>
+    <div>
+      <h1>LoopForge-1B Studio</h1>
+      <small>End-to-End 1B Looped &amp; Dense Transformer Trainer • Apache 2.0 Open Source</small>
+    </div>
+  </div>
+  <div class="telemetry-bar">
+    <div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">IDLE</span></div>
+    <div class="pill" id="gpuPill">GPU: Detecting...</div>
+    <div class="pill" id="vramPill">VRAM: -- / -- GB</div>
+    <div class="pill" id="tempPill">TEMP: --°C • --W</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('arch')">1. Architecture Studio</button>
+  <button class="tab-btn" onclick="switchTab('data')">2. Open-Source Datasets</button>
+  <button class="tab-btn" onclick="switchTab('train')">3. End-to-End Trainer</button>
+  <button class="tab-btn" onclick="switchTab('arena')">4. 1B Arena &amp; Benchmarks</button>
+  <button class="tab-btn" onclick="switchTab('infer')">5. Inference &amp; Loop Playground</button>
+</nav>
+
+<main>
+  <!-- TAB 1: ARCHITECTURE STUDIO -->
+  <section id="tab-arch" class="tab-panel active">
+    <div class="grid-3 mb-12" id="presetCards"></div>
+
+    <div class="grid-asym">
+      <div class="card">
+        <h2>Custom Architecture Designer <span class="badge cyan" id="archBadge">ChronoLoop</span></h2>
+        <div class="form-grid">
+          <div class="field full"><label>Architecture Name</label><input id="a_name" value="chrono-330m-x3" /></div>
+          <div class="field"><label>d_model (Hidden Dim)</label><input id="a_d_model" type="number" step="128" value="1536" /></div>
+          <div class="field"><label>d_ff (SwiGLU Dim)</label><input id="a_d_ff" type="number" step="128" value="4096" /></div>
+          <div class="field"><label>Attention Heads</label><input id="a_n_heads" type="number" value="12" /></div>
+          <div class="field"><label>KV Heads (GQA)</label><input id="a_n_kv_heads" type="number" value="4" /></div>
+          <div class="field"><label>Prelude Layers (Unique)</label><input id="a_n_prelude" type="number" min="0" value="0" /></div>
+          <div class="field"><label>Recurrent Core Layers</label><input id="a_n_core" type="number" min="1" value="10" /></div>
+          <div class="field"><label>Coda Layers (Unique)</label><input id="a_n_coda" type="number" min="0" value="0" /></div>
+          <div class="field"><label>Loop Count (K)</label><input id="a_n_loops" type="number" min="1" max="12" value="3" /></div>
+          <div class="field"><label>Vocab Size (Padded)</label><input id="a_vocab_size" type="number" value="50304" /></div>
+          <div class="field"><label>Max Seq Len</label><input id="a_max_seq_len" type="number" value="1024" /></div>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" id="a_qk_norm" checked /> QK-RMSNorm</label>
+          <label><input type="checkbox" id="a_peri_ln" checked /> Peri-LN Sandwich</label>
+          <label><input type="checkbox" id="a_input_inj" checked /> Input-Injection Highway</label>
+          <label><input type="checkbox" id="a_loop_emb" checked /> Loop-Step Embed &amp; Gates</label>
+          <label><input type="checkbox" id="a_tie" checked /> Tie Embeddings</label>
+          <label><input type="checkbox" id="a_ckpt" checked /> Activation Checkpointing</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" onclick="sendArchToTrainer()">Send Architecture to Trainer →</button>
+          <button class="btn" onclick="estimateArch()">Recalculate Budget</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="grid-4" id="archStatTiles"></div>
+
+        <div class="card">
+          <h2>RTX 4090 (24 GB) Single-GPU VRAM Headroom <span id="vramEstBadge" class="badge emerald">Fits Comfortably</span></h2>
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-family:var(--mono); color:var(--muted);">
+            <span id="vramEstText">Estimated: -- GB / 24.0 GB (Muon + BF16 + Chunked CE)</span>
+            <span id="vramPctText">--%</span>
+          </div>
+          <div class="vram-bar-wrap"><div class="vram-bar" id="vramEstBar" style="width:45%"></div></div>
+        </div>
+
+        <div class="card">
+          <h2>Live Architecture Topology Schematic <span class="badge violet" id="topoSummary">10 Core × 3 Loops = 30 Eff. Layers</span></h2>
+          <div class="svg-stage" id="archSvgStage"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DATASETS -->
+  <section id="tab-data" class="tab-panel">
+    <div class="card mb-12">
+      <h2>Open-Source Pretraining &amp; Evaluation Datasets <button class="btn" onclick="refreshDatasets()">Refresh Shards</button></h2>
+      <div id="dataJobBanner" style="display:none; margin-bottom:12px; padding:10px 14px; background:#0b1322; border:1px solid var(--cyan); border-radius:8px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-family:var(--mono);">
+          <span id="dataJobMsg">Preparing...</span>
+          <span id="dataJobPct">0%</span>
+        </div>
+        <div class="vram-bar-wrap"><div class="vram-bar" id="dataJobBar" style="width:0%"></div></div>
+      </div>
+      <div class="grid-4" id="datasetCatalogGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>Local Tokenized Binary Shards (<code>uint16</code> GPT-2 BPE Memmaps)</span></h2>
+      <div id="localShardsList" class="grid-2"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TRAINER -->
+  <section id="tab-train" class="tab-panel">
+    <div class="grid-asym">
+      <div class="card">
+        <h2>End-to-End Training Configuration <span class="badge cyan" id="trainArchPill">chrono-330m-x3</span></h2>
+        <div class="form-grid">
+          <div class="field full"><label>Run Name</label><input id="t_run_name" value="custom-chrono-330m-x3" /></div>
+          <div class="field full"><label>Train Shard (.bin)</label><input id="t_train_bin" value="data/fineweb_edu_train.bin" /></div>
+          <div class="field full"><label>Validation Shard (.bin)</label><input id="t_val_bin" value="data/fineweb_edu_val.bin" /></div>
+          <div class="field full"><label>Optional HQ Annealing Shard (.bin)</label><input id="t_anneal_bin" value="data/fineweb_edu_hq.bin" /></div>
+          <div class="field"><label>Anneal Fraction (0–0.4)</label><input id="t_anneal_frac" type="number" step="0.05" value="0.2" /></div>
+          <div class="field"><label>Optimizer</label>
+            <select id="t_opt"><option value="muon">Hybrid Muon + AdamW</option><option value="adamw">Fused AdamW</option></select>
+          </div>
+          <div class="field"><label>Micro-Batch Size</label><input id="t_bs" type="number" value="4" oninput="updateTokPerStep()" /></div>
+          <div class="field"><label>Grad Accum Steps</label><input id="t_ga" type="number" value="8" oninput="updateTokPerStep()" /></div>
+          <div class="field"><label>Seq Length</label><input id="t_seq" type="number" value="1024" oninput="updateTokPerStep()" /></div>
+          <div class="field"><label>Tokens / Step</label><input id="t_tps_view" value="32,768" readonly /></div>
+          <div class="field"><label>Max Steps</label><input id="t_steps" type="number" value="400" /></div>
+          <div class="field"><label>Wall-Clock Cap (sec, 0=off)</label><input id="t_max_sec" type="number" value="0" /></div>
+          <div class="field"><label>Muon LR (2D Hidden)</label><input id="t_muon_lr" type="number" step="0.0005" value="0.003" /></div>
+          <div class="field"><label>AdamW LR (Embed/1D)</label><input id="t_adam_lr" type="number" step="0.0005" value="0.002" /></div>
+          <div class="field"><label>LR Schedule</label>
+            <select id="t_sched"><option value="wsd">WSD (Warmup-Stable-Decay)</option><option value="cosine">Cosine Decay</option></select>
+          </div>
+          <div class="field"><label>Warmup Steps</label><input id="t_warmup" type="number" value="30" /></div>
+          <div class="field"><label>Eval Interval (steps)</label><input id="t_eval_int" type="number" value="40" /></div>
+          <div class="field"><label>Aux Loop Loss Weight</label><input id="t_aux_w" type="number" step="0.02" value="0.0" /></div>
+          <div class="field full"><label>Resume Weights From Existing Run (optional)</label>
+            <select id="t_resume"><option value="">(Train from scratch)</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnStartTrain" onclick="startTraining()">▶ Launch Training</button>
+          <button class="btn warn" id="btnPauseTrain" onclick="pauseTraining()" disabled>⏸ Pause</button>
+          <button class="btn danger" id="btnStopTrain" onclick="stopTraining()" disabled>■ Stop &amp; Save</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn success" id="btnShootout" onclick="startShootout()" style="width:100%; justify-content:center;">⚡ Run Full 3-Way Shootout (330M×3 vs 200M×5 vs 1B Dense)</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="grid-4">
+          <div class="stat-tile"><div class="stat-label">Step / Tokens</div><div class="stat-val" id="m_step">--</div><div class="stat-sub" id="m_tok">0.00M tokens</div></div>
+          <div class="stat-tile"><div class="stat-label">Train / Val Loss</div><div class="stat-val" id="m_loss">--</div><div class="stat-sub" id="m_ppl">Val PPL: --</div></div>
+          <div class="stat-tile"><div class="stat-label">Throughput</div><div class="stat-val" id="m_toks">--</div><div class="stat-sub" id="m_mfu">MFU: --%</div></div>
+          <div class="stat-tile"><div class="stat-label">LR / Grad Norm</div><div class="stat-val" id="m_lr">--</div><div class="stat-sub" id="m_gn">Grad Norm: --</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Training &amp; Validation Loss</h2>
+            <div class="canvas-wrap"><canvas id="liveLossCanvas"></canvas></div>
+          </div>
+          <div class="card">
+            <h2>Throughput (tok/s) &amp; Loop Refinement (||Δh||)</h2>
+            <div class="canvas-wrap"><canvas id="liveSpeedCanvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Training Stream Log</h2>
+          <div class="log-box" id="logBox">Ready. Select an architecture and launch a training run or explore the 1B Arena benchmarks.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ARENA & BENCHMARKS -->
+  <section id="tab-arena" class="tab-panel">
+    <div class="card mb-12">
+      <h2>
+        1B Architecture Shootout &amp; Champion Leaderboard
+        <span style="display:flex; gap:8px;">
+          <button class="btn" onclick="refreshRuns()">Refresh Leaderboard</button>
+        </span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Run / Architecture</th>
+              <th class="num">Unique</th>
+              <th class="num">Effective</th>
+              <th class="num">Loops / Depth</th>
+              <th class="num">Tokens</th>
+              <th class="num">Speed / MFU</th>
+              <th class="num">Peak VRAM</th>
+              <th class="num">FineWeb Val PPL</th>
+              <th class="num">WikiText-103 PPL</th>
+              <th class="num">HellaSwag</th>
+              <th class="num">ARC-Easy</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="arenaTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          Multi-Run Validation Loss Comparison
+          <span style="display:flex; gap:6px;">
+            <button class="btn" id="xAxisTokBtn" onclick="setArenaXAxis('tokens_m')">By Tokens (M)</button>
+            <button class="btn" id="xAxisTimeBtn" onclick="setArenaXAxis('elapsed_s')">By Wall-Clock (s)</button>
+          </span>
+        </h2>
+        <div class="canvas-wrap tall"><canvas id="arenaLossCanvas"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Test-Time Compute Scaling (Inference Loops K vs Val Loss in Nats)</h2>
+        <div class="canvas-wrap tall"><canvas id="loopScaleCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INFERENCE & LOOP PLAYGROUND -->
+  <section id="tab-infer" class="tab-panel">
+    <div class="grid-asym">
+      <div class="card">
+        <h2>Checkpoint &amp; Test-Time Compute Controls</h2>
+        <div class="form-grid">
+          <div class="field full"><label>Select Trained Model Checkpoint</label><select id="i_run" onchange="onSelectInferRun()"></select></div>
+          <div class="field full">
+            <label>Test-Time Loop Depth Override: <strong id="i_loop_val" style="color:var(--cyan);">Auto (Trained K)</strong></label>
+            <input id="i_loops" type="range" min="0" max="8" value="0" oninput="updateLoopSliderLabel()" />
+            <small style="color:var(--muted); font-size:11px;">0 = Trained K. For looped models (330M×3, 200M×5), slide 1–8 to test dynamic inference-time compute scaling!</small>
+          </div>
+          <div class="field"><label>Max New Tokens</label><input id="i_max_tok" type="number" value="160" /></div>
+          <div class="field"><label>Temperature</label><input id="i_temp" type="number" step="0.05" value="0.7" /></div>
+          <div class="field"><label>Top-P</label><input id="i_top_p" type="number" step="0.05" value="0.9" /></div>
+          <div class="field"><label>Repetition Penalty</label><input id="i_rep" type="number" step="0.02" value="1.10" /></div>
+        </div>
+
+        <h3 class="mt-14">Curated Test Prompts</h3>
+        <div class="btn-row">
+          <button class="btn" onclick="setPrompt('Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,')">Science</button>
+          <button class="btn" onclick="setPrompt('In computer science, a hash table achieves O(1) average lookup time because')">CS / Algorithms</button>
+          <button class="btn" onclick="setPrompt('The Industrial Revolution transformed human society in the 18th and 19th centuries by')">History</button>
+          <button class="btn" onclick="setPrompt('To solve a quadratic equation ax^2 + bx + c = 0, we can derive the quadratic formula step by step:\n1.')">Math Derivation</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h2>Prompt Input</h2>
+          <div class="field full">
+            <textarea id="i_prompt" rows="4">Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,</textarea>
+          </div>
+          <div class="btn-row" style="align-items:center; justify-content:space-between;">
+            <button class="btn primary" id="btnGenerate" onclick="runGenerate()">✨ Generate Completion</button>
+            <span id="genStats" style="font-family:var(--mono); font-size:12px; color:var(--muted);">Ready</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Model Completion Output</h2>
+          <div class="gen-output" id="genOutput">Select a trained checkpoint and click Generate Completion to test the model live on your RTX 4090.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let PRESETS = {};
+let RUNS = [];
+let LIVE_HISTORY = [];
+let ARENA_X_AXIS = "tokens_m";
+let CURRENT_ARCH = null;
+const RUN_COLORS = ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399", "#fb7185", "#f97316", "#2dd4bf"];
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function switchTab(id) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  const idx = ["arch", "data", "train", "arena", "infer"].indexOf(id);
+  document.querySelectorAll(".tab-btn")[idx].classList.add("active");
+  if (id === "arena") { refreshRuns(); }
+  if (id === "data") { refreshDatasets(); }
+  if (id === "train") { drawLiveCharts(); }
+}
+
+function readArchForm() {
+  return {
+    name: document.getElementById("a_name").value.trim() || "custom-1b",
+    vocab_size: parseInt(document.getElementById("a_vocab_size").value) || 50304,
+    d_model: parseInt(document.getElementById("a_d_model").value) || 1536,
+    n_heads: parseInt(document.getElementById("a_n_heads").value) || 12,
+    n_kv_heads: parseInt(document.getElementById("a_n_kv_heads").value) || 4,
+    d_ff: parseInt(document.getElementById("a_d_ff").value) || 4096,
+    n_prelude: parseInt(document.getElementById("a_n_prelude").value) || 0,
+    n_core: parseInt(document.getElementById("a_n_core").value) || 10,
+    n_coda: parseInt(document.getElementById("a_n_coda").value) || 0,
+    n_loops: parseInt(document.getElementById("a_n_loops").value) || 1,
+    max_seq_len: parseInt(document.getElementById("a_max_seq_len").value) || 1024,
+    qk_norm: document.getElementById("a_qk_norm").checked,
+    peri_ln: document.getElementById("a_peri_ln").checked,
+    use_input_injection: document.getElementById("a_input_inj").checked,
+    use_loop_embed: document.getElementById("a_loop_emb").checked,
+    tie_embeddings: document.getElementById("a_tie").checked,
+    grad_checkpointing: document.getElementById("a_ckpt").checked,
+  };
+}
+
+function fillArchForm(cfg) {
+  document.getElementById("a_name").value = cfg.name;
+  document.getElementById("a_vocab_size").value = cfg.vocab_size;
+  document.getElementById("a_d_model").value = cfg.d_model;
+  document.getElementById("a_n_heads").value = cfg.n_heads;
+  document.getElementById("a_n_kv_heads").value = cfg.n_kv_heads;
+  document.getElementById("a_d_ff").value = cfg.d_ff;
+  document.getElementById("a_n_prelude").value = cfg.n_prelude;
+  document.getElementById("a_n_core").value = cfg.n_core;
+  document.getElementById("a_n_coda").value = cfg.n_coda;
+  document.getElementById("a_n_loops").value = cfg.n_loops;
+  document.getElementById("a_max_seq_len").value = cfg.max_seq_len;
+  document.getElementById("a_qk_norm").checked = cfg.qk_norm;
+  document.getElementById("a_peri_ln").checked = cfg.peri_ln;
+  document.getElementById("a_input_inj").checked = cfg.use_input_injection;
+  document.getElementById("a_loop_emb").checked = cfg.use_loop_embed;
+  document.getElementById("a_tie").checked = cfg.tie_embeddings;
+  document.getElementById("a_ckpt").checked = cfg.grad_checkpointing;
+  estimateArch();
+}
+
+function selectPreset(key) {
+  document.querySelectorAll(".preset-card").forEach(c => c.classList.remove("selected"));
+  const card = document.getElementById("preset-" + key);
+  if (card) card.classList.add("selected");
+  fillArchForm(PRESETS[key].config);
+}
+
+function renderArchSvg(cfg, stats) {
+  const looped = cfg.n_loops > 1;
+  const color = cfg.n_loops === 3 ? "#38bdf8" : (cfg.n_loops >= 5 ? "#a78bfa" : "#fbbf24");
+  const loopLabel = looped ? `RECURRENT CORE (${cfg.n_core} blocks × ${cfg.n_loops} loops)` : `DENSE STACK (${cfg.n_core} unique blocks)`;
+  document.getElementById("topoSummary").textContent = `${cfg.n_prelude ? cfg.n_prelude + " Pre + " : ""}${cfg.n_core} Core × ${cfg.n_loops} Loop${cfg.n_loops>1?"s":""}${cfg.n_coda ? " + " + cfg.n_coda + " Coda" : ""} = ${stats.effective_layers} Eff. Layers`;
+
+  const svg = `
+  <svg viewBox="0 0 820 245" width="100%" height="240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="${color}" />
+      </marker>
+    </defs>
+    <!-- Input Embedding -->
+    <rect x="14" y="88" width="115" height="68" rx="10" fill="#132036" stroke="#334a6e" stroke-width="1.5"/>
+    <text x="71" y="114" fill="#e6edf7" font-size="12" font-weight="700" text-anchor="middle">Token Embed</text>
+    <text x="71" y="132" fill="#8ea0bd" font-size="10.5" font-family="monospace" text-anchor="middle">${cfg.vocab_size} × ${cfg.d_model}</text>
+    <text x="71" y="146" fill="#34d399" font-size="9.5" font-family="monospace" text-anchor="middle">${cfg.tie_embeddings ? "Tied Weights" : "Untied"}</text>
+
+    <line x1="129" y1="122" x2="178" y2="122" stroke="${color}" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Core Block Container -->
+    <rect x="186" y="42" width="410" height="156" rx="14" fill="#0e1729" stroke="${color}" stroke-width="2" stroke-dasharray="${looped ? "6 4" : "none"}"/>
+    <text x="391" y="64" fill="${color}" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">${loopLabel}</text>
+
+    <!-- Inside Block: Attention -->
+    <rect x="206" y="80" width="175" height="96" rx="10" fill="#17253e" stroke="#2d4368"/>
+    <text x="293" y="102" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">GQA + RoPE + Flash</text>
+    <text x="293" y="120" fill="#8ea0bd" font-size="10" font-family="monospace" text-anchor="middle">Q:${cfg.n_heads} / KV:${cfg.n_kv_heads} (hd=${cfg.d_model/cfg.n_heads})</text>
+    <text x="293" y="138" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">${cfg.qk_norm ? "QK-RMSNorm ✓" : "No QK-Norm"}</text>
+    <text x="293" y="156" fill="#34d399" font-size="10" font-family="monospace" text-anchor="middle">${cfg.peri_ln ? "Peri-LN Sandwich ✓" : "Pre-LN"}</text>
+
+    <line x1="381" y1="128" x2="404" y2="128" stroke="#8ea0bd" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Inside Block: SwiGLU -->
+    <rect x="410" y="80" width="166" height="96" rx="10" fill="#17253e" stroke="#2d4368"/>
+    <text x="493" y="102" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle">SwiGLU FFN</text>
+    <text x="493" y="120" fill="#8ea0bd" font-size="10" font-family="monospace" text-anchor="middle">${cfg.d_model} → ${cfg.d_ff} → ${cfg.d_model}</text>
+    <text x="493" y="138" fill="#a78bfa" font-size="10" font-family="monospace" text-anchor="middle">${looped && cfg.use_loop_embed ? "Per-Loop Gates ✓" : "Residual Add"}</text>
+    <text x="493" y="156" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">${cfg.grad_checkpointing ? "Grad Ckpt ✓" : "Full Acts"}</text>
+
+    ${looped ? `
+      <!-- Recurrent Loop Back Arrow -->
+      <path d="M 555 198 C 555 232, 225 232, 225 198" fill="none" stroke="${color}" stroke-width="2.4" marker-end="url(#arr)"/>
+      <rect x="292" y="210" width="200" height="24" rx="12" fill="#121e33" stroke="${color}"/>
+      <text x="392" y="226" fill="${color}" font-size="10.5" font-weight="700" font-family="monospace" text-anchor="middle">LOOP ×${cfg.n_loops} + ${cfg.use_input_injection ? "h₀ Highway" : "Recurrent"}</text>
+    ` : ""}
+
+    <line x1="596" y1="122" x2="646" y2="122" stroke="${color}" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- Final Norm + Head -->
+    <rect x="654" y="82" width="150" height="80" rx="10" fill="#132036" stroke="#34d399" stroke-width="1.6"/>
+    <text x="729" y="106" fill="#e6edf7" font-size="12" font-weight="700" text-anchor="middle">RMSNorm + Head</text>
+    <text x="729" y="124" fill="#34d399" font-size="10.5" font-family="monospace" text-anchor="middle">Chunked Linear CE</text>
+    <text x="729" y="142" fill="#8ea0bd" font-size="10" font-family="monospace" text-anchor="middle">${stats.effective_params_m}M Eff. Params</text>
+  </svg>`;
+  document.getElementById("archSvgStage").innerHTML = svg;
+}
+
+async function estimateArch() {
+  const cfg = readArchForm();
+  try {
+    const r = await fetch("/api/architecture/estimate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ model_config_data: cfg, batch_size: 4, seq_len: cfg.max_seq_len, optimizer: "muon" }),
+    });
+    if (!r.ok) { const e = await r.json(); toast(e.detail || "Invalid config"); return; }
+    const data = await r.json();
+    CURRENT_ARCH = data.config;
+    const s = data.stats;
+    document.getElementById("archBadge").textContent = cfg.n_loops > 1 ? `Looped ×${cfg.n_loops}` : "Dense 1×";
+    document.getElementById("archStatTiles").innerHTML = `
+      <div class="stat-tile"><div class="stat-label">Unique Params</div><div class="stat-val" style="color:var(--cyan)">${s.unique_params_m}M</div><div class="stat-sub">${s.unique_layers} physical layers</div></div>
+      <div class="stat-tile"><div class="stat-label">Effective Scale</div><div class="stat-val" style="color:var(--emerald)">${s.effective_params_m}M</div><div class="stat-sub">${s.effective_layers} effective layers (${s.weight_sharing_ratio}×)</div></div>
+      <div class="stat-tile"><div class="stat-label">Compute / Token</div><div class="stat-val" style="color:var(--violet)">${s.gflops_per_tok} GF</div><div class="stat-sub">Fwd + Bwd @ T=${cfg.max_seq_len}</div></div>
+      <div class="stat-tile"><div class="stat-label">Non-Emb Core</div><div class="stat-val" style="color:var(--amber)">${s.non_emb_effective_m}M</div><div class="stat-sub">${s.non_emb_unique_m}M unique core</div></div>
+    `;
+    const pct = Math.min(100, Math.round((s.est_vram_gb / 24.0) * 100));
+    document.getElementById("vramEstText").textContent = `Estimated: ${s.est_vram_gb} GB / 24.0 GB (Muon + FP32 Master + BF16 Autocast + Chunked CE)`;
+    document.getElementById("vramPctText").textContent = pct + "%";
+    const bar = document.getElementById("vramEstBar");
+    bar.style.width = pct + "%";
+    const badge = document.getElementById("vramEstBadge");
+    if (s.est_vram_gb <= 18) { badge.className = "badge emerald"; badge.textContent = "Fits Comfortably"; }
+    else if (s.est_vram_gb <= 22.5) { badge.className = "badge amber"; badge.textContent = "Tight Fit"; }
+    else { badge.className = "badge rose"; badge.textContent = "Exceeds 24 GB — Enable Checkpointing"; }
+    renderArchSvg(cfg, s);
+  } catch (e) { console.error(e); }
+}
+
+function sendArchToTrainer() {
+  const cfg = readArchForm();
+  CURRENT_ARCH = cfg;
+  document.getElementById("trainArchPill").textContent = `${cfg.name} (${cfg.n_core}×${cfg.n_loops})`;
+  document.getElementById("t_run_name").value = `${cfg.name}-${new Date().toISOString().slice(11,16).replace(":","")}`;
+  document.getElementById("t_seq").value = cfg.max_seq_len;
+  updateTokPerStep();
+  switchTab("train");
+  toast(`Loaded ${cfg.name} into Trainer`);
+}
+
+function updateTokPerStep() {
+  const bs = parseInt(document.getElementById("t_bs").value) || 4;
+  const ga = parseInt(document.getElementById("t_ga").value) || 8;
+  const sq = parseInt(document.getElementById("t_seq").value) || 1024;
+  document.getElementById("t_tps_view").value = (bs * ga * sq).toLocaleString();
+}
+
+async function loadPresets() {
+  const r = await fetch("/api/presets");
+  const data = await r.json();
+  PRESETS = data.presets;
+  const el = document.getElementById("presetCards");
+  const desc = {
+    "chrono-330m-x3": { tag: "330M × 3 Loops", cls: "cyan", note: "10 unique core blocks looped 3× (30 effective layers) with input-injection highway & per-loop residual gates." },
+    "chrono-200m-x5": { tag: "200M × 5 Loops", cls: "violet", note: "5 ultra-compact core blocks looped 5× (25 effective layers) for maximum parameter efficiency & deep recurrence." },
+    "dense-1b":       { tag: "1B Dense (No Loop)", cls: "amber", note: "20 unique wide blocks (d=2048, ff=5632) — classic high-capacity 1.005B dense transformer baseline." },
+  };
+  el.innerHTML = Object.entries(PRESETS).map(([k, v], i) => {
+    const d = desc[k] || { tag: k, cls: "cyan", note: "" };
+    return `
+      <div class="preset-card ${i===0 ? "selected" : ""}" id="preset-${k}" onclick="selectPreset('${k}')">
+        <div class="preset-title">${k} <span class="badge ${d.cls}">${d.tag}</span></div>
+        <p style="font-size:12px; color:var(--muted); margin:8px 0 10px; line-height:1.45;">${d.note}</p>
+        <div style="display:flex; gap:12px; font-family:var(--mono); font-size:11.5px;">
+          <span>Uniq: <b>${v.stats.unique_params_m}M</b></span>
+          <span>Eff: <b>${v.stats.effective_params_m}M</b></span>
+          <span>Depth: <b>${v.stats.effective_layers}L</b></span>
+          <span>VRAM: <b>${v.stats.est_vram_gb}G</b></span>
+        </div>
+      </div>`;
+  }).join("");
+  selectPreset("chrono-330m-x3");
+}
+
+async function refreshDatasets() {
+  const r = await fetch("/api/datasets");
+  const data = await r.json();
+  const grid = document.getElementById("datasetCatalogGrid");
+  const entries = Object.entries(data.catalog);
+  entries.push(["eval-suite", {
+    name: "Open-Source Eval Suite",
+    hf_repo: "WikiText-103 + HellaSwag + ARC-Easy",
+    license: "CC-BY / MIT",
+    description: "Zero-shot perplexity & reasoning benchmarks (WikiText-103 test, 200 HellaSwag, 200 ARC-Easy).",
+  }]);
+  grid.innerHTML = entries.map(([k, d]) => `
+    <div class="stat-tile" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+      <div>
+        <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+          <strong style="font-size:13px;">${d.name}</strong>
+          <span class="badge emerald">${d.license}</span>
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--cyan); margin-top:4px;">${d.hf_repo}</div>
+        <p style="font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.4;">${d.description}</p>
+      </div>
+      <button class="btn" onclick="prepareDataset('${k}')">⬇ Download &amp; Tokenize</button>
+    </div>
+  `).join("");
+
+  const list = document.getElementById("localShardsList");
+  if (!data.local.length) {
+    list.innerHTML = `<div style="color:var(--muted); font-size:13px;">No tokenized shards found yet. Click Download &amp; Tokenize above.</div>`;
+  } else {
+    list.innerHTML = data.local.map(s => `
+      <div class="stat-tile">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-family:var(--mono); color:var(--cyan);">${s.name}</strong>
+          <span class="badge violet">${s.tokens_m}M tokens • ${s.size_mb} MB</span>
+        </div>
+        <div class="preview-snippet">${escapeHtml(s.preview || "(binary token shard)")}</div>
+      </div>
+    `).join("");
+  }
+  updateDataJobUI(data.job);
+}
+
+function updateDataJobUI(job) {
+  const b = document.getElementById("dataJobBanner");
+  if (job && (job.running || job.message)) {
+    b.style.display = "block";
+    document.getElementById("dataJobMsg").textContent = job.message;
+    const p = Math.round((job.progress || 0) * 100);
+    document.getElementById("dataJobPct").textContent = p + "%";
+    document.getElementById("dataJobBar").style.width = p + "%";
+  }
+}
+
+async function prepareDataset(key) {
+  const r = await fetch("/api/datasets/prepare", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ dataset_key: key, train_tokens: 40000000, val_tokens: 2000000 }),
+  });
+  if (!r.ok) { const e = await r.json(); toast(e.detail || "Failed"); return; }
+  toast(`Started preparing ${key}...`);
+}
+
+async function startTraining() {
+  const mcfg = CURRENT_ARCH || readArchForm();
+  const tcfg = {
+    run_name: document.getElementById("t_run_name").value.trim() || "loopforge-run",
+    dataset_train: document.getElementById("t_train_bin").value.trim(),
+    dataset_val: document.getElementById("t_val_bin").value.trim(),
+    dataset_anneal: document.getElementById("t_anneal_bin").value.trim(),
+    anneal_fraction: parseFloat(document.getElementById("t_anneal_frac").value) || 0.0,
+    optimizer: document.getElementById("t_opt").value,
+    micro_batch_size: parseInt(document.getElementById("t_bs").value) || 4,
+    grad_accum_steps: parseInt(document.getElementById("t_ga").value) || 8,
+    seq_len: parseInt(document.getElementById("t_seq").value) || 1024,
+    max_steps: parseInt(document.getElementById("t_steps").value) || 400,
+    max_seconds: parseFloat(document.getElementById("t_max_sec").value) || 0,
+    muon_lr: parseFloat(document.getElementById("t_muon_lr").value) || 0.003,
+    adam_lr: parseFloat(document.getElementById("t_adam_lr").value) || 0.002,
+    schedule: document.getElementById("t_sched").value,
+    warmup_steps: parseInt(document.getElementById("t_warmup").value) || 30,
+    eval_interval: parseInt(document.getElementById("t_eval_int").value) || 40,
+    aux_loop_loss_weight: parseFloat(document.getElementById("t_aux_w").value) || 0.0,
+  };
+  const resume = document.getElementById("t_resume").value || null;
+  const r = await fetch("/api/train/start", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ model_config_data: mcfg, train_config_data: tcfg, resume_from: resume }),
+  });
+  if (!r.ok) { const e = await r.json(); toast(e.detail || "Could not start"); return; }
+  LIVE_HISTORY = [];
+  toast(`Training started: ${tcfg.run_name}`);
+  setTrainButtons("running");
+}
+
+async function startShootout() {
+  const r = await fetch("/api/train/shootout", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      max_steps: parseInt(document.getElementById("t_steps").value) || 300,
+      max_seconds_per_model: 480,
+      optimizer: document.getElementById("t_opt").value,
+      dataset_train: document.getElementById("t_train_bin").value.trim(),
+      dataset_val: document.getElementById("t_val_bin").value.trim(),
+    }),
+  });
+  if (!r.ok) { const e = await r.json(); toast(e.detail || "Could not start shootout"); return; }
+  toast("3-Way Shootout launched: 330M×3 -> 200M×5 -> 1B Dense");
+  setTrainButtons("running");
+}
+
+async function pauseTraining() {
+  const r = await fetch("/api/train/pause", { method: "POST" });
+  const d = await r.json();
+  document.getElementById("btnPauseTrain").textContent = d.status === "paused" ? "▶ Resume" : "⏸ Pause";
+  setTrainButtons(d.status);
+}
+
+async function stopTraining() {
+  await fetch("/api/train/stop", { method: "POST" });
+  toast("Stopping after current step & saving checkpoint...");
+}
+
+function setTrainButtons(status) {
+  const active = status === "running" || status === "paused";
+  document.getElementById("btnStartTrain").disabled = active;
+  document.getElementById("btnShootout").disabled = active;
+  document.getElementById("btnPauseTrain").disabled = !active;
+  document.getElementById("btnStopTrain").disabled = !active;
+  const dot = document.getElementById("statusDot");
+  dot.className = "dot " + (status === "running" ? "running" : status === "paused" ? "paused" : "");
+  document.getElementById("statusText").textContent = status.toUpperCase();
+}
+
+function updateGpuUI(gpu) {
+  if (!gpu) return;
+  document.getElementById("gpuPill").textContent = `${gpu.name || "CPU"} • ${gpu.gpu_util_pct || 0}%`;
+  const used = gpu.smi_vram_used_gb ?? gpu.vram_reserved_gb ?? 0;
+  const tot = gpu.smi_vram_total_gb ?? gpu.vram_total_gb ?? 0;
+  document.getElementById("vramPill").textContent = `VRAM: ${used} / ${tot} GB`;
+  document.getElementById("tempPill").textContent = `${gpu.temp_c || 0}°C • ${gpu.power_w || 0}W`;
+}
+
+function updateLiveMetricUI(d) {
+  if (!d) return;
+  document.getElementById("m_step").textContent = `Step ${d.step}`;
+  document.getElementById("m_tok").textContent = `${d.tokens_m}M tok (${d.elapsed_s}s)`;
+  document.getElementById("m_loss").textContent = `${d.train_loss.toFixed(3)}`;
+  document.getElementById("m_ppl").textContent = d.val_ppl ? `Val PPL: ${d.val_ppl} (L=${d.val_loss})` : `Phase: ${d.phase}`;
+  document.getElementById("m_toks").textContent = `${Math.round(d.tok_s).toLocaleString()} t/s`;
+  document.getElementById("m_mfu").textContent = `MFU: ${d.mfu_pct}%`;
+  document.getElementById("m_lr").textContent = d.lr_muon.toExponential(2);
+  document.getElementById("m_gn").textContent = `Grad Norm: ${d.grad_norm}`;
+  drawLiveCharts();
+}
+
+function drawChart(canvasId, series, opts = {}) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.fillStyle = "#0a101b";
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l: 54, r: 18, t: 28, b: 32 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const allPts = series.flatMap(s => s.pts);
+  if (!allPts.length) {
+    ctx.fillStyle = "#5f7394"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+    ctx.fillText(opts.emptyText || "Waiting for metrics...", W / 2, H / 2);
+    return;
+  }
+
+  let xMin = Math.min(...allPts.map(p => p[0])), xMax = Math.max(...allPts.map(p => p[0]));
+  let yMin = Math.min(...allPts.map(p => p[1])), yMax = Math.max(...allPts.map(p => p[1]));
+  if (xMax === xMin) xMax = xMin + 1;
+  if (yMax === yMin) { yMin -= 0.5; yMax += 0.5; }
+  const yPad = (yMax - yMin) * 0.08;
+  yMin = Math.max(opts.minY ?? -Infinity, yMin - yPad);
+  yMax = yMax + yPad;
+
+  const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+  const sy = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+  // Grid
+  ctx.strokeStyle = "#1b2840"; ctx.lineWidth = 1;
+  ctx.font = "10.5px monospace"; ctx.fillStyle = "#7b8fad";
+  for (let i = 0; i <= 4; i++) {
+    const yv = yMin + (i / 4) * (yMax - yMin);
+    const py = sy(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(yv.toFixed(opts.yDecimals ?? 2), pad.l - 6, py + 3);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const xv = xMin + (i / 4) * (xMax - xMin);
+    const px = sx(xv);
+    ctx.textAlign = "center"; ctx.fillText(xv.toFixed(opts.xDecimals ?? 1) + (opts.xSuffix || ""), px, H - 10);
+  }
+
+  // Series lines
+  series.forEach(s => {
+    if (!s.pts.length) return;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2.2;
+    ctx.beginPath();
+    s.pts.forEach((p, idx) => {
+      const x = sx(p[0]), y = sy(p[1]);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    if (s.dots) {
+      ctx.fillStyle = s.color;
+      s.pts.forEach(p => { ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 3.5, 0, Math.PI * 2); ctx.fill(); });
+    }
+  });
+
+  // Legend
+  let lx = pad.l;
+  ctx.font = "11px sans-serif";
+  series.forEach(s => {
+    ctx.fillStyle = s.color; ctx.fillRect(lx, 9, 10, 10);
+    ctx.fillStyle = "#d9e4f5"; ctx.textAlign = "left";
+    ctx.fillText(s.label, lx + 14, 18);
+    lx += ctx.measureText(s.label).width + 28;
+  });
+}
+
+function drawLiveCharts() {
+  const trainPts = LIVE_HISTORY.filter(d => d.step > 0).map(d => [d.step, d.train_loss]);
+  const valPts = LIVE_HISTORY.filter(d => d.val_loss !== null && d.val_loss !== undefined).map(d => [d.step, d.val_loss]);
+  drawChart("liveLossCanvas", [
+    { label: "Train Loss", color: "#38bdf8", pts: trainPts },
+    { label: "Val Loss", color: "#34d399", pts: valPts, dots: true, width: 2.5 },
+  ], { emptyText: "Launch a run to stream live Train & Val loss curves", xDecimals: 0 });
+
+  const speedPts = LIVE_HISTORY.filter(d => d.step > 0).map(d => [d.step, d.tok_s]);
+  drawChart("liveSpeedCanvas", [
+    { label: "Throughput (tok/s)", color: "#a78bfa", pts: speedPts },
+  ], { emptyText: "Throughput telemetry will appear here", xDecimals: 0, yDecimals: 0, minY: 0 });
+}
+
+function setArenaXAxis(mode) {
+  ARENA_X_AXIS = mode;
+  drawArenaCharts();
+}
+
+async function refreshRuns() {
+  const r = await fetch("/api/runs");
+  const data = await r.json();
+  RUNS = data.runs || [];
+
+  // Populate dropdowns
+  const inferSel = document.getElementById("i_run");
+  const resSel = document.getElementById("t_resume");
+  const prevInfer = inferSel.value;
+  inferSel.innerHTML = RUNS.filter(x => x.has_weights).map(x => `<option value="${x.run_name}">${x.run_name} (${x.param_stats.unique_params_m || "?"}M uniq / ×${x.model_config.n_loops || 1})</option>`).join("") || `<option value="">(No checkpoints yet)</option>`;
+  if (prevInfer && RUNS.some(x => x.run_name === prevInfer)) inferSel.value = prevInfer;
+  resSel.innerHTML = `<option value="">(Train from scratch)</option>` + RUNS.filter(x => x.has_weights).map(x => `<option value="${x.run_name}">${x.run_name}</option>`).join("");
+
+  // Find lowest FineWeb Val PPL for crown
+  let bestPpl = Infinity, bestName = null;
+  RUNS.forEach(run => {
+    const ppl = run.eval_results?.fineweb_edu_val?.ppl ?? run.summary?.best_val_ppl ?? Infinity;
+    if (ppl < bestPpl) { bestPpl = ppl; bestName = run.run_name; }
+  });
+
+  const tbody = document.getElementById("arenaTableBody");
+  if (!RUNS.length) {
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--muted); padding:24px;">No completed runs yet. Start a training run or the 3-Way Shootout in Tab 3.</td></tr>`;
+  } else {
+    tbody.innerHTML = RUNS.map(run => {
+      const s = run.summary || {};
+      const ev = run.eval_results || {};
+      const ps = run.param_stats || {};
+      const mc = run.model_config || {};
+      const isChamp = run.run_name === bestName;
+      const fwPpl = ev.fineweb_edu_val?.ppl ?? s.best_val_ppl ?? "--";
+      const wtPpl = ev.wikitext103_test?.ppl ?? "--";
+      const hs = ev.hellaswag_200 ? `${ev.hellaswag_200.acc_norm_pct}%` : "--";
+      const arc = ev.arc_easy_200 ? `${ev.arc_easy_200.acc_norm_pct}%` : "--";
+      return `
+        <tr class="${isChamp ? "champion-row" : ""}">
+          <td>
+            <strong>${run.run_name}</strong> ${isChamp ? `<span class="badge emerald">★ BEST 1B</span>` : ""}
+            <div style="font-size:11px; color:var(--muted); font-family:var(--mono);">${mc.name || ""} • ${s.optimizer || "muon"}</div>
+          </td>
+          <td class="num">${ps.unique_params_m ?? "--"}M</td>
+          <td class="num">${ps.effective_params_m ?? "--"}M</td>
+          <td class="num">×${mc.n_loops ?? 1} / ${ps.effective_layers ?? "--"}L</td>
+          <td class="num">${s.tokens_seen_m ?? "--"}M</td>
+          <td class="num">${s.avg_tok_s ? Math.round(s.avg_tok_s).toLocaleString() + " t/s" : "--"}<div style="font-size:10px;color:var(--muted)">${s.avg_mfu_pct ? s.avg_mfu_pct + "% MFU" : ""}</div></td>
+          <td class="num">${s.peak_vram_gb ? s.peak_vram_gb + " GB" : "--"}</td>
+          <td class="num" style="color:var(--emerald); font-weight:700;">${fwPpl}</td>
+          <td class="num">${wtPpl}</td>
+          <td class="num">${hs}</td>
+          <td class="num">${arc}</td>
+          <td>
+            <button class="btn" style="padding:4px 9px; font-size:11px;" onclick="triggerEval('${run.run_name}')">Eval</button>
+            <button class="btn" style="padding:4px 9px; font-size:11px;" onclick="openInPlayground('${run.run_name}')">Chat</button>
+          </td>
+        </tr>`;
+    }).join("");
+  }
+  drawArenaCharts();
+  onSelectInferRun();
+}
+
+function drawArenaCharts() {
+  const lossSeries = RUNS.filter(r => r.history && r.history.length).map((r, i) => {
+    const pts = r.history
+      .filter(h => h.val_loss !== null && h.val_loss !== undefined && h.step > 0)
+      .map(h => [h[ARENA_X_AXIS] || 0, h.val_loss]);
+    return { label: r.run_name, color: RUN_COLORS[i % RUN_COLORS.length], pts, dots: true };
+  });
+  drawChart("arenaLossCanvas", lossSeries, {
+    emptyText: "Train models to compare validation loss curves side by side",
+    xSuffix: ARENA_X_AXIS === "tokens_m" ? "M" : "s",
+    xDecimals: ARENA_X_AXIS === "tokens_m" ? 1 : 0,
+  });
+
+  const scaleSeries = RUNS.filter(r => r.eval_results?.test_time_loop_scaling?.length).map((r, i) => {
+    const pts = r.eval_results.test_time_loop_scaling.map(p => [p.loops, Math.min(p.val_loss, 16.0)]);
+    return { label: `${r.run_name} (×${r.model_config.n_loops})`, color: RUN_COLORS[i % RUN_COLORS.length], pts, dots: true, width: 2.5 };
+  });
+  drawChart("loopScaleCanvas", scaleSeries, {
+    emptyText: "Run Eval on looped checkpoints (330M×3, 200M×5) to plot test-time K scaling",
+    xDecimals: 0,
+    xSuffix: "×",
+    yDecimals: 2,
+  });
+}
+
+async function triggerEval(runName) {
+  const r = await fetch("/api/eval", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ run_name: runName }),
+  });
+  if (!r.ok) { const e = await r.json(); toast(e.detail || "Eval failed"); return; }
+  toast(`Running open-source eval suite on ${runName}...`);
+}
+
+function openInPlayground(runName) {
+  document.getElementById("i_run").value = runName;
+  onSelectInferRun();
+  switchTab("infer");
+}
+
+function onSelectInferRun() {
+  const rn = document.getElementById("i_run").value;
+  const run = RUNS.find(x => x.run_name === rn);
+  const slider = document.getElementById("i_loops");
+  if (run && (run.model_config?.n_loops || 1) === 1) {
+    slider.value = 0; slider.disabled = true;
+    document.getElementById("i_loop_val").textContent = "1 (Dense Model)";
+  } else {
+    slider.disabled = false;
+    updateLoopSliderLabel();
+  }
+}
+
+function updateLoopSliderLabel() {
+  const v = parseInt(document.getElementById("i_loops").value) || 0;
+  document.getElementById("i_loop_val").textContent = v === 0 ? "Auto (Trained K)" : `${v} Loops (Test-Time Override)`;
+}
+
+function setPrompt(txt) {
+  document.getElementById("i_prompt").value = txt;
+}
+
+async function runGenerate() {
+  const rn = document.getElementById("i_run").value;
+  if (!rn) { toast("Select a trained checkpoint first"); return; }
+  const btn = document.getElementById("btnGenerate");
+  btn.disabled = true;
+  document.getElementById("genStats").textContent = "Generating on RTX 4090...";
+  const ov = parseInt(document.getElementById("i_loops").value) || 0;
+  try {
+    const r = await fetch("/api/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        run_name: rn,
+        prompt: document.getElementById("i_prompt").value,
+        max_new_tokens: parseInt(document.getElementById("i_max_tok").value) || 160,
+        temperature: parseFloat(document.getElementById("i_temp").value) || 0.7,
+        top_p: parseFloat(document.getElementById("i_top_p").value) || 0.9,
+        repetition_penalty: parseFloat(document.getElementById("i_rep").value) || 1.1,
+        n_loops_override: ov > 0 ? ov : null,
+      }),
+    });
+    if (!r.ok) { const e = await r.json(); toast(e.detail || "Generation failed"); return; }
+    const d = await r.json();
+    document.getElementById("genOutput").innerHTML =
+      `<span class="gen-prompt-part">${escapeHtml(d.prompt)}</span>${escapeHtml(d.completion)}`;
+    document.getElementById("genStats").textContent =
+      `${d.generated_tokens} tok • ${d.decode_tok_s} tok/s • prefill ${d.prefill_ms} ms • active loops: ${d.active_loops}× (${d.effective_layers}L)`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function appendLog(line) {
+  const box = document.getElementById("logBox");
+  box.textContent += "\n" + line;
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function connectWS() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.gpu) updateGpuUI(msg.gpu);
+    if (msg.type === "telemetry" || msg.type === "status") {
+      if (msg.status) setTrainButtons(msg.status);
+    } else if (msg.type === "metric") {
+      LIVE_HISTORY.push(msg.data);
+      setTrainButtons("running");
+      updateLiveMetricUI(msg.data);
+    } else if (msg.type === "log") {
+      appendLog(msg.line);
+    } else if (msg.type === "data_progress") {
+      updateDataJobUI(msg.job);
+      if (!msg.job.running) refreshDatasets();
+    } else if (msg.type === "done" || msg.type === "eval_done") {
+      refreshRuns();
+      toast(msg.type === "done" ? `Finished training ${msg.run_name}!` : `Finished eval on ${msg.run_name}!`);
+    }
+  };
+  ws.onclose = () => setTimeout(connectWS, 2500);
+}
+
+async function init() {
+  await loadPresets();
+  await refreshDatasets();
+  await refreshRuns();
+  const st = await (await fetch("/api/status")).json();
+  updateGpuUI(st.gpu);
+  setTrainButtons(st.status || "idle");
+  if (st.history && st.history.length) {
+    LIVE_HISTORY = st.history;
+    updateLiveMetricUI(st.history[st.history.length - 1]);
+  }
+  if (st.logs && st.logs.length) {
+    document.getElementById("logBox").textContent = st.logs.join("\n");
+  }
+  connectWS();
+  ["a_d_model","a_d_ff","a_n_heads","a_n_kv_heads","a_n_prelude","a_n_core","a_n_coda","a_n_loops","a_vocab_size","a_max_seq_len"].forEach(id => {
+    document.getElementById(id).addEventListener("change", estimateArch);
+  });
+  ["a_qk_norm","a_peri_ln","a_input_inj","a_loop_emb","a_tie","a_ckpt"].forEach(id => {
+    document.getElementById(id).addEventListener("change", estimateArch);
+  });
+  window.addEventListener("resize", () => { drawLiveCharts(); drawArenaCharts(); });
+}
+init();
+</script>
+</body>
+</html>

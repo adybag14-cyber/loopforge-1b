@@ -1,0 +1,536 @@
+{
+  "generated_at_utc": "2026-12-02T21:10:57Z",
+  "hardware": "NVIDIA GeForce RTX 4090 (24 GB)",
+  "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT, ODC-By 1.0) + Ultra-HQ score>=4.0 curriculum",
+  "shootout": [
+    {
+      "summary": {
+        "run_name": "arena-chrono-330m-x3",
+        "model_name": "chrono-330m-x3",
+        "param_stats": {
+          "unique_params": 329001535,
+          "unique_params_m": 329.0,
+          "effective_params": 832446015,
+          "effective_params_m": 832.45,
+          "unique_layers": 10,
+          "effective_layers": 30,
+          "n_loops": 3
+        },
+        "est_stats": {
+          "name": "chrono-330m-x3",
+          "unique_params": 328999999,
+          "unique_params_m": 329.0,
+          "effective_params": 832444479,
+          "effective_params_m": 832.44,
+          "non_emb_unique_m": 251.72,
+          "non_emb_effective_m": 755.17,
+          "unique_layers": 10,
+          "effective_layers": 30,
+          "n_loops": 3,
+          "gflops_per_tok": 5.56,
+          "est_vram_gb": 9.66,
+          "weight_sharing_ratio": 2.53
+        },
+        "steps_completed": 200,
+        "tokens_seen": 6553600,
+        "tokens_seen_m": 6.55,
+        "elapsed_s": 515.0,
+        "avg_tok_s": 12725.4,
+        "avg_mfu_pct": 21.4,
+        "peak_vram_gb": 15.49,
+        "final_val_loss": 5.0917,
+        "final_val_ppl": 162.67,
+        "best_val_loss": 5.0917,
+        "best_val_ppl": 162.67,
+        "best_step": 200,
+        "loop_deltas": [
+          1.5225,
+          0.7716,
+          0.6655
+        ],
+        "optimizer": "muon",
+        "stopped_early": false,
+        "run_dir": "runs/arena-chrono-330m-x3"
+      },
+      "eval": {
+        "run_name": "arena-chrono-330m-x3",
+        "model_name": "chrono-330m-x3",
+        "param_stats": {
+          "unique_params": 329001535,
+          "unique_params_m": 329.0,
+          "effective_params": 832446015,
+          "effective_params_m": 832.45,
+          "unique_layers": 10,
+          "effective_layers": 30,
+          "n_loops": 3
+        },
+        "fineweb_edu_val": {
+          "loss": 5.0548,
+          "ppl": 156.78,
+          "tokens_evaluated": 196608
+        },
+        "wikitext103_test": {
+          "loss": 6.7148,
+          "ppl": 824.56,
+          "tokens_evaluated": 196608
+        },
+        "hellaswag_200": {
+          "correct_raw": 64,
+          "correct_norm": 57,
+          "total": 200,
+          "acc_raw_pct": 32.0,
+          "acc_norm_pct": 28.5
+        },
+        "arc_easy_200": {
+          "correct_raw": 65,
+          "correct_norm": 35,
+          "total": 200,
+          "acc_raw_pct": 32.5,
+          "acc_norm_pct": 17.5
+        },
+        "test_time_loop_scaling": [
+          {
+            "loops": 1,
+            "effective_layers": 10,
+            "val_loss": 15.8379,
+            "val_ppl": 7556301.98,
+            "eval_tok_s": 99040.3
+          },
+          {
+            "loops": 2,
+            "effective_layers": 20,
+            "val_loss": 6.1931,
+            "val_ppl": 489.35,
+            "eval_tok_s": 68682.0
+          },
+          {
+            "loops": 3,
+            "effective_layers": 30,
+            "val_loss": 5.0917,
+            "val_ppl": 162.67,
+            "eval_tok_s": 40480.5
+          },
+          {
+            "loops": 4,
+            "effective_layers": 40,
+            "val_loss": 5.4813,
+            "val_ppl": 240.15,
+            "eval_tok_s": 30449.1
+          },
+          {
+            "loops": 5,
+            "effective_layers": 50,
+            "val_loss": 6.3532,
+            "val_ppl": 574.32,
+            "eval_tok_s": 26583.7
+          }
+        ],
+        "eval_elapsed_s": 85.1
+      }
+    },
+    {
+      "summary": {
+        "run_name": "arena-chrono-200m-x5",
+        "model_name": "chrono-200m-x5",
+        "param_stats": {
+          "unique_params": 203146551,
+          "unique_params_m": 203.15,
+          "effective_params": 706591031,
+          "effective_params_m": 706.59,
+          "unique_layers": 5,
+          "effective_layers": 25,
+          "n_loops": 5
+        },
+        "est_stats": {
+          "name": "chrono-200m-x5",
+          "unique_params": 203145015,
+          "unique_params_m": 203.15,
+          "effective_params": 706589495,
+          "effective_params_m": 706.59,
+          "non_emb_unique_m": 125.86,
+          "non_emb_effective_m": 629.31,
+          "unique_layers": 5,
+          "effective_layers": 25,
+          "n_loops": 5,
+          "gflops_per_tok": 4.71,
+          "est_vram_gb": 7.67,
+          "weight_sharing_ratio": 3.48
+        },
+        "steps_completed": 235,
+        "tokens_seen": 7700480,
+        "tokens_seen_m": 7.7,
+        "elapsed_s": 503.6,
+        "avg_tok_s": 15290.9,
+        "avg_mfu_pct": 21.8,
+        "peak_vram_gb": 12.85,
+        "final_val_loss": 4.956,
+        "final_val_ppl": 142.03,
+        "best_val_loss": 4.956,
+        "best_val_ppl": 142.02,
+        "best_step": 235,
+        "loop_deltas": [
+          0.9881,
+          0.5078,
+          0.3998,
+          0.4989,
+          0.4235
+        ],
+        "optimizer": "muon",
+        "stopped_early": false,
+        "run_dir": "runs/arena-chrono-200m-x5"
+      },
+      "eval": {
+        "run_name": "arena-chrono-200m-x5",
+        "model_name": "chrono-200m-x5",
+        "param_stats": {
+          "unique_params": 203146551,
+          "unique_params_m": 203.15,
+          "effective_params": 706591031,
+          "effective_params_m": 706.59,
+          "unique_layers": 5,
+          "effective_layers": 25,
+          "n_loops": 5
+        },
+        "fineweb_edu_val": {
+          "loss": 4.9197,
+          "ppl": 136.96,
+          "tokens_evaluated": 196608
+        },
+        "wikitext103_test": {
+          "loss": 6.5574,
+          "ppl": 704.46,
+          "tokens_evaluated": 196608
+        },
+        "hellaswag_200": {
+          "correct_raw": 65,
+          "correct_norm": 60,
+          "total": 200,
+          "acc_raw_pct": 32.5,
+          "acc_norm_pct": 30.0
+        },
+        "arc_easy_200": {
+          "correct_raw": 56,
+          "correct_norm": 35,
+          "total": 200,
+          "acc_raw_pct": 28.0,
+          "acc_norm_pct": 17.5
+        },
+        "test_time_loop_scaling": [
+          {
+            "loops": 1,
+            "effective_layers": 5,
+            "val_loss": 23.5812,
+            "val_ppl": 485165195.41,
+            "eval_tok_s": 157653.6
+          },
+          {
+            "loops": 2,
+            "effective_layers": 10,
+            "val_loss": 13.7894,
+            "val_ppl": 974205.87,
+            "eval_tok_s": 104202.1
+          },
+          {
+            "loops": 3,
+            "effective_layers": 15,
+            "val_loss": 7.9074,
+            "val_ppl": 2717.34,
+            "eval_tok_s": 70467.7
+          },
+          {
+            "loops": 4,
+            "effective_layers": 20,
+            "val_loss": 5.3224,
+            "val_ppl": 204.88,
+            "eval_tok_s": 63723.8
+          },
+          {
+            "loops": 5,
+            "effective_layers": 25,
+            "val_loss": 4.9561,
+            "val_ppl": 142.04,
+            "eval_tok_s": 47820.1
+          },
+          {
+            "loops": 6,
+            "effective_layers": 30,
+            "val_loss": 5.1987,
+            "val_ppl": 181.03,
+            "eval_tok_s": 39779.4
+          },
+          {
+            "loops": 7,
+            "effective_layers": 35,
+            "val_loss": 5.8155,
+            "val_ppl": 335.46,
+            "eval_tok_s": 34160.8
+          }
+        ],
+        "eval_elapsed_s": 72.5
+      }
+    },
+    {
+      "summary": {
+        "run_name": "arena-dense-1b",
+        "model_name": "dense-1b",
+        "param_stats": {
+          "unique_params": 1004971008,
+          "unique_params_m": 1004.97,
+          "effective_params": 1004971008,
+          "effective_params_m": 1004.97,
+          "unique_layers": 20,
+          "effective_layers": 20,
+          "n_loops": 1
+        },
+        "est_stats": {
+          "name": "dense-1b",
+          "unique_params": 1004968960,
+          "unique_params_m": 1004.97,
+          "effective_params": 1004968960,
+          "effective_params_m": 1004.97,
+          "non_emb_unique_m": 901.94,
+          "non_emb_effective_m": 901.94,
+          "unique_layers": 20,
+          "effective_layers": 20,
+          "n_loops": 1,
+          "gflops_per_tok": 6.53,
+          "est_vram_gb": 11.93,
+          "weight_sharing_ratio": 1.0
+        },
+        "steps_completed": 155,
+        "tokens_seen": 5079040,
+        "tokens_seen_m": 5.08,
+        "elapsed_s": 593.2,
+        "avg_tok_s": 8562.1,
+        "avg_mfu_pct": 16.9,
+        "peak_vram_gb": 15.34,
+        "final_val_loss": 5.2144,
+        "final_val_ppl": 183.89,
+        "best_val_loss": 5.2144,
+        "best_val_ppl": 183.9,
+        "best_step": 155,
+        "loop_deltas": [
+          4.7944
+        ],
+        "optimizer": "muon",
+        "stopped_early": false,
+        "run_dir": "runs/arena-dense-1b"
+      },
+      "eval": {
+        "run_name": "arena-dense-1b",
+        "model_name": "dense-1b",
+        "param_stats": {
+          "unique_params": 1004971008,
+          "unique_params_m": 1004.97,
+          "effective_params": 1004971008,
+          "effective_params_m": 1004.97,
+          "unique_layers": 20,
+          "effective_layers": 20,
+          "n_loops": 1
+        },
+        "fineweb_edu_val": {
+          "loss": 5.1935,
+          "ppl": 180.09,
+          "tokens_evaluated": 196608
+        },
+        "wikitext103_test": {
+          "loss": 6.8578,
+          "ppl": 951.3,
+          "tokens_evaluated": 196608
+        },
+        "hellaswag_200": {
+          "correct_raw": 59,
+          "correct_norm": 58,
+          "total": 200,
+          "acc_raw_pct": 29.5,
+          "acc_norm_pct": 29.0
+        },
+        "arc_easy_200": {
+          "correct_raw": 64,
+          "correct_norm": 40,
+          "total": 200,
+          "acc_raw_pct": 32.0,
+          "acc_norm_pct": 20.0
+        },
+        "eval_elapsed_s": 58.1
+      }
+    }
+  ],
+  "champion": {
+    "summary": {
+      "run_name": "champion-1b-chrono-200m-x5",
+      "model_name": "chrono-200m-x5",
+      "param_stats": {
+        "unique_params": 203146551,
+        "unique_params_m": 203.15,
+        "effective_params": 706591031,
+        "effective_params_m": 706.59,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5
+      },
+      "est_stats": {
+        "name": "chrono-200m-x5",
+        "unique_params": 203145015,
+        "unique_params_m": 203.15,
+        "effective_params": 706589495,
+        "effective_params_m": 706.59,
+        "non_emb_unique_m": 125.86,
+        "non_emb_effective_m": 629.31,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5,
+        "gflops_per_tok": 4.71,
+        "est_vram_gb": 7.67,
+        "weight_sharing_ratio": 3.48
+      },
+      "steps_completed": 1250,
+      "tokens_seen": 20480000,
+      "tokens_seen_m": 20.48,
+      "elapsed_s": 1371.0,
+      "avg_tok_s": 14938.0,
+      "avg_mfu_pct": 21.3,
+      "peak_vram_gb": 12.85,
+      "final_val_loss": 4.1883,
+      "final_val_ppl": 65.91,
+      "best_val_loss": 4.1883,
+      "best_val_ppl": 65.91,
+      "best_step": 1250,
+      "loop_deltas": [
+        1.1774,
+        0.6567,
+        0.39,
+        0.6539,
+        0.6627
+      ],
+      "optimizer": "muon",
+      "stopped_early": false,
+      "run_dir": "runs/champion-1b-chrono-200m-x5"
+    },
+    "eval": {
+      "run_name": "champion-1b-chrono-200m-x5",
+      "model_name": "chrono-200m-x5",
+      "param_stats": {
+        "unique_params": 203146551,
+        "unique_params_m": 203.15,
+        "effective_params": 706591031,
+        "effective_params_m": 706.59,
+        "unique_layers": 5,
+        "effective_layers": 25,
+        "n_loops": 5
+      },
+      "fineweb_edu_val": {
+        "loss": 4.1984,
+        "ppl": 66.58,
+        "tokens_evaluated": 196608
+      },
+      "wikitext103_test": {
+        "loss": 5.0509,
+        "ppl": 156.17,
+        "tokens_evaluated": 196608
+      },
+      "hellaswag_200": {
+        "correct_raw": 69,
+        "correct_norm": 68,
+        "total": 200,
+        "acc_raw_pct": 34.5,
+        "acc_norm_pct": 34.0
+      },
+      "arc_easy_200": {
+        "correct_raw": 77,
+        "correct_norm": 47,
+        "total": 200,
+        "acc_raw_pct": 38.5,
+        "acc_norm_pct": 23.5
+      },
+      "test_time_loop_scaling": [
+        {
+          "loops": 1,
+          "effective_layers": 5,
+          "val_loss": 28.7702,
+          "val_ppl": 485165195.41,
+          "eval_tok_s": 158840.9
+        },
+        {
+          "loops": 2,
+          "effective_layers": 10,
+          "val_loss": 15.6232,
+          "val_ppl": 6096214.37,
+          "eval_tok_s": 98982.6
+        },
+        {
+          "loops": 3,
+          "effective_layers": 15,
+          "val_loss": 9.7842,
+          "val_ppl": 17751.59,
+          "eval_tok_s": 72436.5
+        },
+        {
+          "loops": 4,
+          "effective_layers": 20,
+          "val_loss": 5.152,
+          "val_ppl": 172.77,
+          "eval_tok_s": 56283.0
+        },
+        {
+          "loops": 5,
+          "effective_layers": 25,
+          "val_loss": 4.165,
+          "val_ppl": 64.39,
+          "eval_tok_s": 53745.1
+        },
+        {
+          "loops": 6,
+          "effective_layers": 30,
+          "val_loss": 4.6176,
+          "val_ppl": 101.26,
+          "eval_tok_s": 43907.7
+        },
+        {
+          "loops": 7,
+          "effective_layers": 35,
+          "val_loss": 5.9047,
+          "val_ppl": 366.75,
+          "eval_tok_s": 33942.3
+        }
+      ],
+      "eval_elapsed_s": 72.3,
+      "sample_generations": [
+        {
+          "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+          "completion": " the process of photosynthesis involves the breakdown of carbon dioxide and water in the form of glucose.\n- The process by which the glucose molecule works is called the photosynthesis process.\n- The process by which the glucose molecule reacts with the oxygen atoms is called photosynthesis.\n- The process by which the cells convert sunlight to glucose.\n- The reaction takes place when the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n-",
+          "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, the process of photosynthesis involves the breakdown of carbon dioxide and water in the form of glucose.\n- The process by which the glucose molecule works is called the photosynthesis process.\n- The process by which the glucose molecule reacts with the oxygen atoms is called photosynthesis.\n- The process by which the cells convert sunlight to glucose.\n- The reaction takes place when the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n- The process by which the cells convert sunlight into energy.\n-",
+          "prompt_tokens": 17,
+          "generated_tokens": 110,
+          "prefill_ms": 48.0,
+          "decode_tok_s": 27.0,
+          "active_loops": 5,
+          "effective_layers": 25
+        },
+        {
+          "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+          "completion": " the data is not fixed. The result is the same rate of analysis.\nThe actual results are similar to the expected result for each set of data. The result is a very different error. The result is a bit more complicated than the expected results because it is not easy to do in that particular data. The difference in the results can be quite different from the true results.\nIn general, the result is a bit more complex and the result is a bit more complex. The result is a bit more complex than the expected results. The result",
+          "full_text": "In computer science, a hash table achieves O(1) average lookup time because the data is not fixed. The result is the same rate of analysis.\nThe actual results are similar to the expected result for each set of data. The result is a very different error. The result is a bit more complicated than the expected results because it is not easy to do in that particular data. The difference in the results can be quite different from the true results.\nIn general, the result is a bit more complex and the result is a bit more complex. The result is a bit more complex than the expected results. The result",
+          "prompt_tokens": 16,
+          "generated_tokens": 110,
+          "prefill_ms": 33.1,
+          "decode_tok_s": 27.8,
+          "active_loops": 5,
+          "effective_layers": 25
+        },
+        {
+          "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+          "completion": " the economic revolution, but in the late 19th century, the development of a new social system began to evolve into a new era.\nThe American Revolution saw the rise of the British Empire, which was an attempt at a successful European empire. Its success was a long-lived political, economic, and cultural movement, and it soon became the focus of the colonial era. It was a time of rapid growth and revolution, and in the early 1900s, the British Empire had become the dominant nation in the British Empire.\nThe period of the",
+          "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by the economic revolution, but in the late 19th century, the development of a new social system began to evolve into a new era.\nThe American Revolution saw the rise of the British Empire, which was an attempt at a successful European empire. Its success was a long-lived political, economic, and cultural movement, and it soon became the focus of the colonial era. It was a time of rapid growth and revolution, and in the early 1900s, the British Empire had become the dominant nation in the British Empire.\nThe period of the",
+          "prompt_tokens": 15,
+          "generated_tokens": 110,
+          "prefill_ms": 33.1,
+          "decode_tok_s": 27.8,
+          "active_loops": 5,
+          "effective_layers": 25
+        }
+      ]
+    },
+    "resumed_from": "arena-chrono-200m-x5"
+  }
+}
