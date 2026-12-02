@@ -3,6 +3,9 @@ __pycache__/
 .venv/
 venv/
 data/
+gui_c/build/
+gui_c/build-*/
+LoopForge1B.exe
 runs/*/model.safetensors
 runs/*/best.safetensors
 runs/*/latest.safetensors

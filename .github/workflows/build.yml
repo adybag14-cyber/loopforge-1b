@@ -1,0 +1,115 @@
+name: Build & Release Native C Desktop GUI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  python-tests:
+    name: Python Engine & Zero-Port IPC Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install numpy tiktoken safetensors psutil
+      - name: Run ChronoLoop architecture, KV cache & Muon unit tests
+        run: python tests/test_loopforge.py
+      - name: Run Zero-Port stdin/stdout pipe worker IPC test
+        run: python tests/test_worker_ipc.py
+
+  build-windows:
+    name: Build Standalone Windows EXE (Pure C / MSVC Static)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake (MSVC x64)
+        run: cmake -S gui_c -B gui_c/build -A x64
+      - name: Build LoopForge1B.exe & C Core Tests
+        run: cmake --build gui_c/build --config Release
+      - name: Run C99 Core & Disk Scanner Unit Tests
+        run: .\gui_c\build\Release\test_core.exe
+      - name: Package Windows Release Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item gui_c\build\Release\LoopForge1B.exe dist\LoopForge1B-windows-x64.exe
+          (Get-FileHash dist\LoopForge1B-windows-x64.exe -Algorithm SHA256).Hash.ToLower() + "  LoopForge1B-windows-x64.exe" | Set-Content dist\SHA256SUMS-windows.txt
+          Get-Item dist\* | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LoopForge1B-windows-x64
+          path: dist/*
+
+  build-linux:
+    name: Build Native Linux GUI (Pure C / GTK3 + Cairo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK3 & Cairo dev libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libgtk-3-dev libcairo2-dev
+      - name: Configure & Build loopforge-gui
+        run: |
+          cmake -S gui_c -B gui_c/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build gui_c/build -j
+      - name: Run C99 Core Unit Tests
+        run: ./gui_c/build/test_core
+      - name: Package Linux Release Artifacts
+        run: |
+          mkdir -p dist
+          cp gui_c/build/loopforge-gui dist/loopforge-gui-linux-x64
+          chmod +x dist/loopforge-gui-linux-x64
+          (cd dist && sha256sum loopforge-gui-linux-x64 > SHA256SUMS-linux.txt)
+          ls -lh dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loopforge-gui-linux-x64
+          path: dist/*
+
+  release:
+    name: Publish GitHub Release Binaries
+    needs: [ python-tests, build-windows, build-linux ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Merge SHA256SUMS
+        run: |
+          cd release-assets
+          cat SHA256SUMS-windows.txt SHA256SUMS-linux.txt > SHA256SUMS.txt
+          rm -f SHA256SUMS-windows.txt SHA256SUMS-linux.txt
+          ls -lh
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            ## LoopForge-1B Native C Desktop Studio (Zero Ports)
+
+            Standalone native C desktop GUI executables built automatically by GitHub Actions — **zero localhost ports, zero browser required** (communicates directly with the PyTorch CUDA engine over anonymous OS pipes).
+
+            - **Windows x64:** Download `LoopForge1B-windows-x64.exe` (static MSVC C99 binary, ~240 KB, zero external DLLs) and run directly in the repo directory.
+            - **Linux x64:** Download `loopforge-gui-linux-x64` (`chmod +x ./loopforge-gui-linux-x64 && ./loopforge-gui-linux-x64`).
+            - **Pretrained 1B Models (Apache 2.0):** https://huggingface.co/Tdamre/LoopForge-1B
+          files: |
+            release-assets/LoopForge1B-windows-x64.exe
+            release-assets/loopforge-gui-linux-x64
+            release-assets/SHA256SUMS.txt

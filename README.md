@@ -3,33 +3,40 @@
 **End-to-End Open-Source 1B Looped & Dense Transformer Training Studio GUI** — design, train, benchmark, and chat with **330M×3 Looped**, **200M×5 Looped**, and **1B Dense** transformers from scratch on a single consumer 24 GB GPU (RTX 4090) using **Hybrid Muon + AdamW**, **torch.compile + Triton**, **WSD + Ultra-HQ Curriculum Annealing**, and 100% open-source datasets.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
+[![Build Native C GUI](https://github.com/adybag14-cyber/loopforge-1b/actions/workflows/build.yml/badge.svg)](https://github.com/adybag14-cyber/loopforge-1b/actions/workflows/build.yml)
 [![HuggingFace Models](https://img.shields.io/badge/HuggingFace-Tdamre%2FLoopForge--1B-ffd21e.svg)](https://huggingface.co/Tdamre/LoopForge-1B)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch 2.4+](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
+> **Native C Desktop App (`v1.1.0`, Zero Ports, Apache 2.0):** Download prebuilt standalone executables (`LoopForge1B-windows-x64.exe` ~240 KB, `loopforge-gui-linux-x64`) directly from **[GitHub Releases](https://github.com/adybag14-cyber/loopforge-1b/releases)** — zero localhost ports, zero browser required (uses anonymous OS pipes to talk to the PyTorch CUDA engine).
+>
 > **Pretrained Weights (`v1.0.0`, Apache 2.0):** All 4 trained `bf16` Safetensors checkpoints (`champion-1b-chrono-200m-x5`, `arena-chrono-200m-x5`, `arena-chrono-330m-x3`, `arena-dense-1b`) are available on HuggingFace at **[`Tdamre/LoopForge-1B`](https://huggingface.co/Tdamre/LoopForge-1B)** (`hf download Tdamre/LoopForge-1B --include "champion-1b-chrono-200m-x5/*" "arena-*/*" --local-dir runs`).
 
 ---
 
-## Live Studio GUI
+## Native C Desktop Studio GUI (Zero Ports, Zero Browser)
 
-Everything runs out of a single self-contained package (`python -m loopforge`) — zero Node/npm build step required:
+Written in **pure C99** ([`gui_c/`](./gui_c/)) with native Win32 dark chrome on Windows (`LoopForge1B.exe`, static MSVC `/MT`, ~240 KB, zero external DLLs) and GTK3 + Cairo on Linux (`loopforge-gui`), built automatically by **GitHub Actions** ([`.github/workflows/build.yml`](./.github/workflows/build.yml)).
 
-1. **Architecture Studio** — Interactive presets (`chrono-330m-x3`, `chrono-200m-x5`, `dense-1b`) + Custom Designer with real-time parameter/FLOP/VRAM estimator and dynamic SVG topology schematic.
-2. **Open-Source Dataset Hub** — One-click download & parallel `tiktoken` GPT-2 BPE tokenization for `FineWeb-Edu` (ODC-By), `FineWeb-Edu Ultra-HQ (score >= 4.0)`, `TinyStories`, `WikiText-103`, and the zero-shot Eval Suite (`WikiText-103 Test + HellaSwag + ARC-Easy`).
-3. **End-to-End Trainer Console** — Launch single runs or a full 3-Way Shootout, Pause/Resume/Stop, stream live Train/Val loss, throughput (`tok/s`), MFU%, GPU VRAM/temp/power, and per-loop hidden-state drift (`||Δh_k|| / ||h_{k-1}||`).
-4. **1B Arena & Benchmarks** — Side-by-side leaderboard across all runs, overlaid validation loss curves (by Tokens or Wall-Clock), and **Test-Time Compute Loop Scaling** curves (`K = 1..7`).
-5. **Inference & Test-Time Loop Playground** — Live KV-cached GPU generation with a dynamic **Test-Time Loop Depth Slider (`1..8×`)** to explore inference-time compute scaling on looped models.
+- **Zero TCP Ports / Zero Firewall Prompts:** Spawns `python -u -m loopforge.worker` directly over OS anonymous `stdin`/`stdout` pipes (NDJSON), while reading disk shards, run metrics, and architecture parameter/VRAM budgets directly in native C.
+- **Intuitive 5-Tab Studio Workflow:**
+  1. **Architecture** — Clickable presets (`330M×3`, `200M×5`, `1B Dense`) + Custom Designer with instant C parameter/FLOP/VRAM estimator, RTX 4090 headroom bar, and live vector topology schematic.
+  2. **Datasets** — One-click open-source HuggingFace dataset downloader (`FineWeb-Edu`, `FineWeb-Edu Ultra-HQ`, `TinyStories`, `WikiText-103`, `Eval Suite`) + local `.bin` shard viewer.
+  3. **Trainer** — Full hyperparameter controls, Muon+AdamW / WSD toggles, Launch / Pause / Stop / 3-Way Shootout, live Train/Val loss & throughput charts, and live pipe stream log.
+  4. **1B Arena** — Full shootout & Champion leaderboard with per-run `Eval` / `Chat` buttons, overlaid Multi-Run Validation Loss (`Tokens` / `Time`), and **Test-Time Loop Scaling (`K = 1..7`)** chart.
+  5. **Playground** — Clickable checkpoint selector, **`Auto / 1x..8x` Test-Time Loop Depth bar**, curated prompt chips, and live zero-port GPU completions.
 
-### Studio Screenshots
+### Native C Desktop App Screenshots (`LoopForge1B.exe` on Windows / RTX 4090)
 
-| Architecture Studio & SVG Schematic | 1B Arena Leaderboard & Loop Scaling |
+| Architecture Studio & Vector Topology | 1B Arena Leaderboard & Loop Scaling |
 |---|---|
-| ![Architecture Studio](./docs/screenshots/01-architecture-studio.png) | ![Arena & Benchmarks](./docs/screenshots/02-arena-benchmarks.png) |
+| ![Native C Architecture Studio](./docs/screenshots/native-c-01-architecture.png) | ![Native C Arena & Benchmarks](./docs/screenshots/native-c-02-arena.png) |
 
-| Live Inference & Test-Time Loop Playground (`champion-1b-chrono-200m-x5`) |
+| Zero-Port Live GPU Inference & Test-Time Loop Playground |
 |---|
-| ![Inference Playground](./docs/screenshots/03-inference-playground.png) |
+| ![Native C Inference Playground](./docs/screenshots/native-c-03-playground.png) |
+
+*(An optional browser-based Web UI is also included via `python -m loopforge`; screenshots archived in `docs/screenshots/01-*.png`.)*
 
 ---
 
@@ -101,16 +108,24 @@ pip install -e .
 ```
 *(Install PyTorch with CUDA for GPU training: `pip install torch --index-url https://download.pytorch.org/whl/cu124`.)*
 
-### 2. Launch the End-to-End Studio GUI
-```bash
-# Cross-platform CLI
-python -m loopforge --host 127.0.0.1 --port 7860
+### 2. Launch the Native C Desktop GUI (Zero Ports!)
+Download `LoopForge1B-windows-x64.exe` (or `loopforge-gui-linux-x64`) from **[GitHub Releases](https://github.com/adybag14-cyber/loopforge-1b/releases)** into the repo folder and double-click it — **no port, no browser needed!**
 
-# Or one-click launchers:
-./launch.ps1        # Windows PowerShell
-./launch.sh         # Linux / macOS
+Or build the pure C99 desktop app from source in ~2 seconds:
+```bash
+# Windows (CMake + MSVC)
+cmake -S gui_c -B gui_c/build -A x64
+cmake --build gui_c/build --config Release
+./gui_c/build/Release/LoopForge1B.exe
+
+# Linux (CMake + GTK3/Cairo)
+sudo apt-get install -y build-essential cmake pkg-config libgtk-3-dev libcairo2-dev
+cmake -S gui_c -B gui_c/build -DCMAKE_BUILD_TYPE=Release
+cmake --build gui_c/build -j
+./gui_c/build/loopforge-gui
 ```
-Then open **`http://127.0.0.1:7860`** in your browser!
+
+*(Optional browser mode: `python -m loopforge --host 127.0.0.1 --port 7860`, or `./launch.ps1` / `./launch.sh`.)*
 
 ### 3. Reproducible CLI Workflow (Optional)
 ```bash
