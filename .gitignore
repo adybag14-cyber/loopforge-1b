@@ -9,6 +9,9 @@ LoopForge1B.exe
 runs/*/model.safetensors
 runs/*/best.safetensors
 runs/*/latest.safetensors
+runs/probe-*/
+runs/*-stage1/
+runs/*-stage2/
 *.pt
 *.pth
 *.safetensors

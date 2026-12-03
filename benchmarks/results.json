@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-02T21:10:57Z",
+  "generated_at_utc": "2026-12-03T15:27:38Z",
   "hardware": "NVIDIA GeForce RTX 4090 (24 GB)",
   "dataset": "HuggingFaceFW/fineweb-edu (sample-10BT, ODC-By 1.0) + Ultra-HQ score>=4.0 curriculum",
   "shootout": [
@@ -532,5 +532,213 @@
       ]
     },
     "resumed_from": "arena-chrono-200m-x5"
+  },
+  "champion_v2_8h": {
+    "run_name": "champion-v2-dense-1b",
+    "model_name": "dense-1b",
+    "unique_params": 1004971008,
+    "unique_params_m": 1004.97,
+    "effective_layers": 20,
+    "optimizer": "Split-FP32 Muon + Split-FP32 AdamW (bf16 weights + rem_bf16 Kahan residual)",
+    "total_unique_tokens_m": 413.37,
+    "total_gpu_hours": 7.36,
+    "stages": [
+      {
+        "stage": "0_arena_and_probe",
+        "tokens_m": 10.32,
+        "minutes": 16.0,
+        "end_val_ppl": 108.95
+      },
+      {
+        "stage": "1_multidomain_plateau",
+        "tokens_m": 278.53,
+        "minutes": 297.3,
+        "avg_tok_s": 15616,
+        "end_val_ppl": 34.26
+      },
+      {
+        "stage": "2_stem_textbook_midtrain",
+        "tokens_m": 81.92,
+        "minutes": 89.3,
+        "avg_tok_s": 14974,
+        "end_val_ppl": 30.59
+      },
+      {
+        "stage": "3_balanced_final_cooldown",
+        "tokens_m": 42.6,
+        "minutes": 45.2,
+        "avg_tok_s": 15699,
+        "end_val_ppl": 26.53
+      }
+    ],
+    "stage3_summary": {
+      "run_name": "champion-v2-dense-1b",
+      "model_name": "dense-1b",
+      "param_stats": {
+        "unique_params": 1004971008,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004971008,
+        "effective_params_m": 1004.97,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1
+      },
+      "est_stats": {
+        "name": "dense-1b",
+        "unique_params": 1004968960,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004968960,
+        "effective_params_m": 1004.97,
+        "non_emb_unique_m": 901.94,
+        "non_emb_effective_m": 901.94,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1,
+        "gflops_per_tok": 6.53,
+        "est_vram_gb": 15.55,
+        "weight_sharing_ratio": 1.0
+      },
+      "steps_completed": 1300,
+      "tokens_seen": 42598400,
+      "tokens_seen_m": 42.6,
+      "elapsed_s": 2713.4,
+      "avg_tok_s": 15699.3,
+      "avg_mfu_pct": 31.0,
+      "peak_vram_gb": 17.49,
+      "final_val_loss": 3.2783,
+      "final_val_ppl": 26.53,
+      "best_val_loss": 3.2783,
+      "best_val_ppl": 26.53,
+      "best_step": 1300,
+      "loop_deltas": [
+        14.358
+      ],
+      "optimizer": "muon",
+      "stopped_early": false,
+      "run_dir": "runs/champion-v2-dense-1b"
+    },
+    "eval": {
+      "run_name": "champion-v2-dense-1b",
+      "model_name": "dense-1b",
+      "param_stats": {
+        "unique_params": 1004971008,
+        "unique_params_m": 1004.97,
+        "effective_params": 1004971008,
+        "effective_params_m": 1004.97,
+        "unique_layers": 20,
+        "effective_layers": 20,
+        "n_loops": 1
+      },
+      "fineweb_edu_val": {
+        "loss": 3.2986,
+        "ppl": 27.07,
+        "tokens_evaluated": 262144
+      },
+      "wikitext103_test": {
+        "loss": 3.8757,
+        "ppl": 48.22,
+        "tokens_evaluated": 262144
+      },
+      "hellaswag_200": {
+        "correct_raw": 68,
+        "correct_norm": 83,
+        "total": 200,
+        "acc_raw_pct": 34.0,
+        "acc_norm_pct": 41.5
+      },
+      "hellaswag_500": {
+        "correct_raw": 159,
+        "correct_norm": 195,
+        "total": 500,
+        "acc_raw_pct": 31.8,
+        "acc_norm_pct": 39.0
+      },
+      "arc_easy_200": {
+        "correct_raw": 111,
+        "correct_norm": 68,
+        "total": 200,
+        "acc_raw_pct": 55.5,
+        "acc_norm_pct": 34.0
+      },
+      "arc_easy_500": {
+        "correct_raw": 275,
+        "correct_norm": 213,
+        "total": 500,
+        "acc_raw_pct": 55.0,
+        "acc_norm_pct": 42.6
+      },
+      "arc_challenge_299": {
+        "correct_raw": 65,
+        "correct_norm": 85,
+        "total": 299,
+        "acc_raw_pct": 21.74,
+        "acc_norm_pct": 28.43
+      },
+      "openbookqa_500": {
+        "correct_raw": 77,
+        "correct_norm": 153,
+        "total": 500,
+        "acc_raw_pct": 15.4,
+        "acc_norm_pct": 30.6
+      },
+      "sample_generations": [
+        {
+          "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+          "completion": " it involves the transfer of carbon dioxide and water to the atmosphere and the decomposition of organic matter.\nThe process begins with a series of chemical reactions that release oxygen and carbon dioxide from the air. These reactions are then used to create water and organic compounds.\nAs a result of this reaction, the CO2-rich atmosphere absorbs more heat and leads to a decrease in the amount of water vapor in the air. This process is known as the greenhouse effect.\nIt\u2019s important to note that the greenhouse effect is not limited to human activities; it can also be influenced by natural factors such as volcanic eruptions and other natural processes.\nOverall, the greenhouse effect is an essential part of the life cycle of plants. It plays a critical role in maintaining the balance between the Earth\ufffd",
+          "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, it involves the transfer of carbon dioxide and water to the atmosphere and the decomposition of organic matter.\nThe process begins with a series of chemical reactions that release oxygen and carbon dioxide from the air. These reactions are then used to create water and organic compounds.\nAs a result of this reaction, the CO2-rich atmosphere absorbs more heat and leads to a decrease in the amount of water vapor in the air. This process is known as the greenhouse effect.\nIt\u2019s important to note that the greenhouse effect is not limited to human activities; it can also be influenced by natural factors such as volcanic eruptions and other natural processes.\nOverall, the greenhouse effect is an essential part of the life cycle of plants. It plays a critical role in maintaining the balance between the Earth\ufffd",
+          "prompt_tokens": 17,
+          "generated_tokens": 160,
+          "prefill_ms": 33.5,
+          "decode_tok_s": 31.3,
+          "active_loops": 1,
+          "effective_layers": 20
+        },
+        {
+          "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+          "completion": " it is only used once in the hash table. The best hash table is the one with the lowest average lookup time.\nA hash table can be implemented as a linked list or linked list. The hash table is an abstract data structure that is used to store and retrieve data.\nThe hash table is a simple data structure that stores information in the form of an array. Each element of the array is assigned a unique value. For example, the hash table can store a list of numbers. The hash table can also store values in the array.\nThe hash table can also store values in the array. The hash table can also store values in the array. For example, the hash table can store the value of a string.\nThe hash table can be used to store a wide range of",
+          "full_text": "In computer science, a hash table achieves O(1) average lookup time because it is only used once in the hash table. The best hash table is the one with the lowest average lookup time.\nA hash table can be implemented as a linked list or linked list. The hash table is an abstract data structure that is used to store and retrieve data.\nThe hash table is a simple data structure that stores information in the form of an array. Each element of the array is assigned a unique value. For example, the hash table can store a list of numbers. The hash table can also store values in the array.\nThe hash table can also store values in the array. The hash table can also store values in the array. For example, the hash table can store the value of a string.\nThe hash table can be used to store a wide range of",
+          "prompt_tokens": 16,
+          "generated_tokens": 160,
+          "prefill_ms": 28.5,
+          "decode_tok_s": 33.5,
+          "active_loops": 1,
+          "effective_layers": 20
+        },
+        {
+          "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+          "completion": " introducing new technologies, new ideas, and new ways of working. The Industrial Revolution also marked a significant shift in how people lived, worked, and interacted with each other. It was a time of great change and upheaval, and it had a profound impact on our world.\nThis essay will explore the Industrial Revolution, its causes, key events, and effects, and the ways in which it shaped modern life. We will also examine the role of technology in shaping this period and its impact on society.\nThe Industrial Revolution: Causes, Key Events, and Impact\nThe Industrial Revolution, also known as the Industrial Revolution, was a major turning point in the history of the world. It was a time of great change and upheaval, and it marked a significant shift in how people lived, worked, and",
+          "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by introducing new technologies, new ideas, and new ways of working. The Industrial Revolution also marked a significant shift in how people lived, worked, and interacted with each other. It was a time of great change and upheaval, and it had a profound impact on our world.\nThis essay will explore the Industrial Revolution, its causes, key events, and effects, and the ways in which it shaped modern life. We will also examine the role of technology in shaping this period and its impact on society.\nThe Industrial Revolution: Causes, Key Events, and Impact\nThe Industrial Revolution, also known as the Industrial Revolution, was a major turning point in the history of the world. It was a time of great change and upheaval, and it marked a significant shift in how people lived, worked, and",
+          "prompt_tokens": 15,
+          "generated_tokens": 160,
+          "prefill_ms": 27.9,
+          "decode_tok_s": 33.2,
+          "active_loops": 1,
+          "effective_layers": 20
+        },
+        {
+          "prompt": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1.",
+          "completion": " We first convert the equation into an algebraic expression and then add the roots together.\n2. We then factorize the trinomial.\n3. We then multiply the coefficient of the x term in the brackets by the coefficient of the y term.\n4. Finally, we simplify the result to obtain a simplified form of the original equation:\na^2 + bx + c = 0\nWe conclude that our solution is a quadratic equation ax^2 + bx + c = 0.",
+          "full_text": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1. We first convert the equation into an algebraic expression and then add the roots together.\n2. We then factorize the trinomial.\n3. We then multiply the coefficient of the x term in the brackets by the coefficient of the y term.\n4. Finally, we simplify the result to obtain a simplified form of the original equation:\na^2 + bx + c = 0\nWe conclude that our solution is a quadratic equation ax^2 + bx + c = 0.",
+          "prompt_tokens": 29,
+          "generated_tokens": 105,
+          "prefill_ms": 27.9,
+          "decode_tok_s": 33.5,
+          "active_loops": 1,
+          "effective_layers": 20
+        },
+        {
+          "prompt": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n",
+          "completion": "    return sorted_list[0]\n```\n\nIn this function, we first check if the input is a sorted list. If it is, we use a function `check_index()` to check if the input is a sorted list and returns its index. If it is not, we return its index.\n\n### Conclusion\n\nIn this unit, we have learned how to implement the binary search algorithm in Python using the NumPy library. We have seen how to create lists, read data from an array, find the index of a given element in an sorted list, and perform binary search on the input. This is a powerful tool for working with large datasets that may contain many elements, and we hope that this unit has provided you with a deeper understanding of",
+          "full_text": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n    return sorted_list[0]\n```\n\nIn this function, we first check if the input is a sorted list. If it is, we use a function `check_index()` to check if the input is a sorted list and returns its index. If it is not, we return its index.\n\n### Conclusion\n\nIn this unit, we have learned how to implement the binary search algorithm in Python using the NumPy library. We have seen how to create lists, read data from an array, find the index of a given element in an sorted list, and perform binary search on the input. This is a powerful tool for working with large datasets that may contain many elements, and we hope that this unit has provided you with a deeper understanding of",
+          "prompt_tokens": 33,
+          "generated_tokens": 160,
+          "prefill_ms": 27.5,
+          "decode_tok_s": 34.0,
+          "active_loops": 1,
+          "effective_layers": 20
+        }
+      ],
+      "eval_elapsed_s": 286.8
+    }
   }
 }

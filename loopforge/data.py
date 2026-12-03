@@ -319,6 +319,10 @@ class TokenMemmapLoader:
         self.pos = 0
         if self.n_tokens <= seq_len + 1:
             raise ValueError(f"Shard {self.path} too small ({self.n_tokens} tokens) for seq_len={seq_len}")
+        # Exact zero-replacement shuffled chunk permutation for single-epoch pretraining diversity
+        self.n_chunks = (self.n_tokens - 1) // seq_len
+        self.perm = None if sequential else self.rng.permutation(self.n_chunks)
+        self.chunk_cursor = 0
 
     def next_batch(self) -> Tuple[np.ndarray, np.ndarray]:
         B, T = self.batch_size, self.seq_len
@@ -331,8 +335,12 @@ class TokenMemmapLoader:
                 self.pos += T
             ix = np.asarray(starts, dtype=np.int64)
         else:
-            # Sample contiguous non-wrapping spans uniformly
-            ix = self.rng.integers(0, self.n_tokens - T - 1, size=(B,), dtype=np.int64)
+            if self.chunk_cursor + B > self.n_chunks:
+                self.perm = self.rng.permutation(self.n_chunks)
+                self.chunk_cursor = 0
+            cids = self.perm[self.chunk_cursor : self.chunk_cursor + B]
+            self.chunk_cursor += B
+            ix = cids.astype(np.int64) * T
 
         x = np.stack([self.data[i : i + T].astype(np.int64) for i in ix], axis=0)
         y = np.stack([self.data[i + 1 : i + T + 1].astype(np.int64) for i in ix], axis=0)

@@ -195,6 +195,9 @@ class LoopForgeTrainer:
                 model.load_state_dict(sd, strict=False)
                 model.to(device)
 
+        if self.tcfg.bf16 and self.tcfg.bf16_weights and device.type == "cuda":
+            model.to(dtype=torch.bfloat16)
+
         if self.tcfg.use_compile and device.type == "cuda":
             try:
                 model.prelude = torch.nn.ModuleList([torch.compile(b) for b in model.prelude])
@@ -354,6 +357,11 @@ class LoopForgeTrainer:
                         "tokens_seen": total_tokens,
                         "elapsed_s": round(time.perf_counter() - t_start, 1),
                     }, filename="best.safetensors")
+                # Persist metrics history periodically during long multi-hour runs
+                (self.run_dir / "metrics.json").write_text(
+                    json.dumps({"summary": {"run_name": self.tcfg.run_name, "best_val_loss": round(best_val, 4), "best_val_ppl": round(math.exp(min(best_val, 20.0)), 2), "tokens_seen_m": round(total_tokens / 1e6, 2), "steps_completed": step}, "history": self.history}, indent=2),
+                    encoding="utf-8",
+                )
 
             if step % self.tcfg.log_interval == 0 or step == 1 or do_eval:
                 rec = {

@@ -203,6 +203,7 @@ class TrainConfig:
     log_interval: int = 5
     seed: int = 42
     bf16: bool = True
+    bf16_weights: bool = True            # Native BF16 params + Split-FP32 Kahan optimizer (~1.5x faster)
     use_compile: bool = True             # Block-level torch.compile Triton fusion (~1.8x faster)
     chunked_ce_size: int = 4096          # Token chunk size for memory-efficient cross-entropy
     aux_loop_loss_weight: float = 0.0    # Optional intermediate loop supervision (0 = pure final CE)

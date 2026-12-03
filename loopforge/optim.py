@@ -1,4 +1,4 @@
-"""Muon (Newton-Schulz Orthogonalized Momentum) + Hybrid AdamW Optimizer & WSD/Cosine Scheduler."""
+"""Muon (Newton-Schulz Orthogonalized Momentum) + Hybrid AdamW with Split-FP32 BF16 Master Precision & WSD Scheduler."""
 
 from __future__ import annotations
 
@@ -33,14 +33,15 @@ def zeropower_via_newtonschulz5(G: torch.Tensor, steps: int = 5) -> torch.Tensor
 class Muon(Optimizer):
     """Memory-efficient Muon optimizer for 2D hidden weight matrices.
 
-    Stores a single bfloat16 momentum buffer per matrix (2 bytes/param vs 8 bytes/param for AdamW)
-    and applies Moonlight/Kimi-K2 RMS-aligned scaling `0.2 * sqrt(max(m, n))`.
+    Supports both FP32 parameters and native BF16 parameters with Split-FP32 Kahan residual
+    compensation (`p_bf16 + rem_bf16`, 15-bit effective mantissa = 256x higher precision than raw BF16,
+    preventing weight-update underflow during cosine cooldown at only 2 bytes/param!).
     """
 
     def __init__(
         self,
         params: Iterable[torch.nn.Parameter],
-        lr: float = 0.015,
+        lr: float = 0.003,
         momentum: float = 0.95,
         nesterov: bool = True,
         weight_decay: float = 0.05,
@@ -76,24 +77,97 @@ class Muon(Optimizer):
                 state = self.state[p]
                 if "buf" not in state:
                     state["buf"] = torch.zeros_like(p, dtype=torch.bfloat16)
+                    if p.dtype == torch.bfloat16:
+                        state["rem"] = torch.zeros_like(p, dtype=torch.bfloat16)
                 buf = state["buf"]
-                # EMA momentum update in bf16
-                buf.mul_(beta).add_(g.bfloat16(), alpha=1.0 - beta)
-                if nesterov:
-                    u = g.bfloat16().lerp(buf, beta)
-                else:
-                    u = buf
+                g_bf16 = g if g.dtype == torch.bfloat16 else g.bfloat16()
+                buf.mul_(beta).add_(g_bf16, alpha=1.0 - beta)
+                u = g_bf16.lerp(buf, beta) if nesterov else buf
                 orth = zeropower_via_newtonschulz5(u, steps=ns_steps)
-                # Moonlight RMS-aligned scaling so LR transfers seamlessly across widths
                 rms_scale = 0.2 * math.sqrt(max(p.shape[0], p.shape[1]))
-                if wd > 0.0:
-                    p.mul_(1.0 - lr * wd)
-                p.add_(orth.to(p.dtype), alpha=-lr * rms_scale)
+
+                if p.dtype == torch.bfloat16:
+                    rem = state["rem"]
+                    w_fp32 = p.float().add_(rem.float())
+                    if wd > 0.0:
+                        w_fp32.mul_(1.0 - lr * wd)
+                    w_fp32.add_(orth.float(), alpha=-lr * rms_scale)
+                    p.copy_(w_fp32.bfloat16())
+                    rem.copy_(w_fp32.sub_(p.float()).bfloat16())
+                else:
+                    if wd > 0.0:
+                        p.mul_(1.0 - lr * wd)
+                    p.add_(orth.to(p.dtype), alpha=-lr * rms_scale)
+        return loss
+
+
+class SplitFP32AdamW(Optimizer):
+    """Decoupled AdamW with Split-FP32 Kahan residual compensation for native BF16 params."""
+
+    def __init__(
+        self,
+        params,
+        lr: float = 0.002,
+        betas: Tuple[float, float] = (0.9, 0.95),
+        eps: float = 1e-8,
+        weight_decay: float = 0.05,
+    ):
+        defaults = dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
+        super().__init__(params, defaults)
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        loss = None
+        if closure is not None:
+            with torch.enable_grad():
+                loss = closure()
+
+        for group in self.param_groups:
+            lr = group["lr"]
+            beta1, beta2 = group["betas"]
+            eps = group["eps"]
+            wd = group["weight_decay"]
+
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                g = p.grad.float()
+                state = self.state[p]
+                if "step" not in state:
+                    state["step"] = 0
+                    state["m"] = torch.zeros_like(p, dtype=torch.float32)
+                    state["v"] = torch.zeros_like(p, dtype=torch.float32)
+                    if p.dtype == torch.bfloat16:
+                        state["rem"] = torch.zeros_like(p, dtype=torch.bfloat16)
+
+                state["step"] += 1
+                t = state["step"]
+                m = state["m"]
+                v = state["v"]
+                m.mul_(beta1).add_(g, alpha=1.0 - beta1)
+                v.mul_(beta2).addcmul_(g, g, value=1.0 - beta2)
+                bc1 = 1.0 - beta1 ** t
+                bc2 = 1.0 - beta2 ** t
+                step_size = lr / bc1
+                denom = (v.sqrt() / math.sqrt(bc2)).add_(eps)
+
+                if p.dtype == torch.bfloat16:
+                    rem = state["rem"]
+                    w_fp32 = p.float().add_(rem.float())
+                    if wd > 0.0:
+                        w_fp32.mul_(1.0 - lr * wd)
+                    w_fp32.addcdiv_(m, denom, value=-step_size)
+                    p.copy_(w_fp32.bfloat16())
+                    rem.copy_(w_fp32.sub_(p.float()).bfloat16())
+                else:
+                    if wd > 0.0:
+                        p.mul_(1.0 - lr * wd)
+                    p.addcdiv_(m, denom, value=-step_size)
         return loss
 
 
 class HybridOptimizer:
-    """Combines Muon (2D hidden matrices) and fused AdamW (embeddings, norms, 1D loop gates)."""
+    """Combines Muon (2D hidden matrices) and AdamW (embeddings, norms, 1D loop gates)."""
 
     def __init__(self, optimizers: List[Optimizer], base_lrs: List[List[float]]):
         self.optimizers = optimizers
@@ -127,10 +201,13 @@ def build_optimizer(model: torch.nn.Module, tcfg: TrainConfig) -> HybridOptimize
     muon_params = []
     adam_decay = []
     adam_nodecay = []
+    has_bf16 = False
 
     for name, p in model.named_parameters():
         if not p.requires_grad:
             continue
+        if p.dtype == torch.bfloat16:
+            has_bf16 = True
         is_emb_or_head = ("wte" in name) or ("lm_head" in name)
         if tcfg.optimizer == "muon" and p.ndim == 2 and not is_emb_or_head:
             muon_params.append(p)
@@ -160,13 +237,15 @@ def build_optimizer(model: torch.nn.Module, tcfg: TrainConfig) -> HybridOptimize
         adam_groups.append({"params": adam_decay, "lr": tcfg.adam_lr, "weight_decay": tcfg.weight_decay})
         adam_lrs.append(tcfg.adam_lr)
     if adam_nodecay:
-        # 1D norms & loop gates get zero weight decay
         adam_groups.append({"params": adam_nodecay, "lr": tcfg.adam_lr, "weight_decay": 0.0})
         adam_lrs.append(tcfg.adam_lr)
 
     if adam_groups:
-        use_fused = torch.cuda.is_available()
-        opt_adam = torch.optim.AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8, fused=use_fused)
+        if has_bf16:
+            opt_adam = SplitFP32AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8)
+        else:
+            use_fused = torch.cuda.is_available()
+            opt_adam = torch.optim.AdamW(adam_groups, betas=(0.9, 0.95), eps=1e-8, fused=use_fused)
         optimizers.append(opt_adam)
         base_lrs.append(adam_lrs)
 
@@ -185,9 +264,7 @@ def get_lr_multiplier(step: int, max_steps: int, warmup_steps: int, schedule: st
         if step < decay_start:
             return 1.0
         prog = min(1.0, (step - decay_start) / max(decay_steps, 1))
-        # Smooth 1-sqrt / cosine cooldown to min_lr_ratio
         return min_lr_ratio + 0.5 * (1.0 - min_lr_ratio) * (1.0 + math.cos(math.pi * prog))
 
-    # Standard cosine decay
     prog = min(1.0, (step - warmup_steps) / max(max_steps - warmup_steps, 1))
     return min_lr_ratio + 0.5 * (1.0 - min_lr_ratio) * (1.0 + math.cos(math.pi * prog))
