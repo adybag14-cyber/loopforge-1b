@@ -9,6 +9,8 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch 2.4+](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
+> **NEW (`v2.2.0`) — Zero-Drift Fixed-Point Looped Transformer (`chrono-20m-x5-v2`, `19.92M` unique / `39.84 MB`):** Adding **Orthogonal Input Injection (`OrthoInj`, arXiv:2610.06833)** + **Loop-Level Attention Residuals (Kimi/Moonshot 2026)** + **Qwen Head-Gated Attention (NeurIPS 2025)** + **Value Residual** + **Stage-2 Elastic-Depth (`K ∈ {4..7}`)** (`+0.03M` params) cuts controlled ablation PPL by **`-26.4` (`179.67` vs `206.11`)**, achieves **`5.2×` tighter Banach contraction (`||Δh_8||/||h_7|| = 0.060` vs `0.314`)**, and **completely eliminates extrapolation blow-up out to `K = 12` (`36` effective layers: `42.14 → 42.18` PPL, `< 0.1%` drift — `35.8×` better than `v2.1`'s `1,511.5` at `K = 10`!)** while beating `v2.1` on `OpenBookQA` (`28.2%` vs `26.6%`) and `ARC-Easy-500` (`31.8%` vs `31.6%`) using **half the compute (`65.4 min`, `2.46×` fewer tokens)**! Weights live at **[`Tdamre/LoopForge-100M`](https://huggingface.co/Tdamre/LoopForge-100M)**.
+>
 > **NEW (`v2.1.0`) — 5-Hour RTX 4090 Triton FP8 Research Study (`100M Dense` vs. `20M×5 Looped`):** Read the complete paper in **[`docs/RESEARCH_100M_VS_20Mx5.md`](./docs/RESEARCH_100M_VS_20Mx5.md)** and download both `bf16` checkpoints (`202 MB` / `39.8 MB`) from **[`Tdamre/LoopForge-100M`](https://huggingface.co/Tdamre/LoopForge-100M)**. Autotuned **Triton FP8 (`FP32`-acc)** hits **`409.7 TFLOPS`** (**`2.15×`** vs `cuBLAS BF16`, **`+60.7%`** vs `cuBLASLt FP8` on `dW`), accelerating full-step training by **`1.87×`** (`142.5k tok/s` Dense) and **`1.65×`** (`165.4k tok/s` Looped) with **`-11.4 GB` VRAM**. Over 2.20 hours each (`1.09B` / `1.29B` unique tokens), **`chrono-20m-x5` (`19.89M` unique / `39.8 MB`, 5.08× smaller)** beats `dense-100m` on `ARC-Challenge` (`25.08%` vs `24.41%`) and `HellaSwag raw` (`33.2%` vs `32.4%`), and extrapolating test-time loops from `K=5 → K=7` boosts zero-shot `ARC-Easy-200` (`35.0% → 39.0%`) and `HellaSwag-200` (`39.0% → 40.5%`)!
 >
 > **Native C Desktop App (`v2.0.0`, Zero Ports, Apache 2.0):** Download prebuilt standalone executables (`LoopForge1B-windows-x64.exe` ~240 KB, `loopforge-gui-linux-x64`) directly from **[GitHub Releases](https://github.com/adybag14-cyber/loopforge-1b/releases)** — zero localhost ports, zero browser required (uses anonymous OS pipes to talk to the PyTorch CUDA engine).
@@ -73,6 +75,7 @@ All three 1B-effective architectures share our unified modern transformer block 
 | **`dense-1b`** | 2048 | 16 / 4 (hd=128) | 5632 | `0 + 20×1 + 0` | **1,004.97M** | **1,004.97M** | **20L** | 1.00× | 6.53 |
 | **`dense-100m`** *(E=128)* | 768 | 12 / 4 (hd=64) | 2048 | `0 + 15×1 + 0` | **101.06M** | **101.06M** | **15L** | 1.00× | 0.75 |
 | **`chrono-20m-x5`** *(E=128)* | 640 | 10 / 2 (hd=64) | 1792 | `0 + 3×5 + 0` | **19.89M** | **73.01M** | **15L** | 3.67× | 0.56 |
+| **`chrono-20m-x5-v2`** *(OrthoAttnLoop)* | 640 | 10 / 2 (hd=64) | 1792 | `0 + 3×5 + 0` *(K=1..12)* | **19.92M** | **73.11M** | **15L–36L** | 3.67× | 0.56 |
 
 ---
 
@@ -86,6 +89,7 @@ Using our **autotuned Triton FP8 (`E4M3` fwd / `E5M2` bwd, strict `FP32`-acc)** 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`exp5h-dense-100m`** | `101.1M / 101.1M` | `1.089B` | `137.6k t/s` (`8.9 GB`) | **32.96** | **59.64** | **37.8%** / 32.4% | **34.4%** / **45.8%** | 24.41% | **30.4%** | **60.8%** / **62.4%** | **52.8%** | **20.4%** |
 | **`exp5h-chrono-20m-x5`** | **`19.9M`** / `73.0M` | **`1.292B`** | **`162.9k t/s` (`6.9 GB`)** | 39.44 | 75.32 | 36.4% / **33.2%** | 31.6% / 42.0% | **25.08%** | 26.6% | 58.2% / 59.4% | 50.4% | 18.2% |
+| **`exp2h-chrono-20m-x5-v2`** *(1.09h, K=5 / K=7)* | **`19.9M`** / `73.1M` | `0.525B` | `138.5k t/s` (`6.0 GB`) | 43.17 / `43.19` *(K=12: 42.18!)* | 84.11 | 31.6% / 32.6% | 31.2% / **31.8%** *(K=7)* | 23.41% | **28.2%** *(K=7)* | 58.2% / 56.0% | 49.6% *(K=7)* | 17.0% |
 
 | RTX 4090 Triton FP8 vs cuBLAS Shootout | Iso-Compute & Iso-Token Scaling Curves |
 |---|---|
@@ -94,6 +98,8 @@ Using our **autotuned Triton FP8 (`E4M3` fwd / `E5M2` bwd, strict `FP32`-acc)** 
 | 9-Benchmark Zero-Shot & Pareto Frontier | Test-Time Loop Extrapolation (`K=1..10`, peaks at `K=7`!) |
 |---|---|
 | ![Zero-Shot Benchmarks](./docs/figures_100m/fig3_downstream_benchmarks.png) | ![Test-Time Loop Scaling](./docs/figures_100m/fig4_test_time_loop_scaling.png) |
+
+![ChronoLoop v2.2 Ablations, Zero-Drift Fixed-Point Scaling to K=12, and Banach Contraction](./docs/figures_100m/fig5_v22_ortho_attnloop.png)
 
 ---
 

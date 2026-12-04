@@ -306,7 +306,15 @@ def list_local_datasets(data_dir: Path) -> List[Dict[str, Any]]:
 class TokenMemmapLoader:
     """Deterministic zero-copy uint16 memmap batch sampler for pretraining & validation."""
 
-    def __init__(self, bin_path: str | Path, seq_len: int, batch_size: int, seed: int = 42, sequential: bool = False):
+    def __init__(
+        self,
+        bin_path: str | Path,
+        seq_len: int,
+        batch_size: int,
+        seed: int = 42,
+        sequential: bool = False,
+        chunk_offset: int = 0,
+    ):
         self.path = Path(bin_path)
         if not self.path.exists():
             raise FileNotFoundError(f"Token binary shard not found: {self.path}")
@@ -322,7 +330,7 @@ class TokenMemmapLoader:
         # Exact zero-replacement shuffled chunk permutation for single-epoch pretraining diversity
         self.n_chunks = (self.n_tokens - 1) // seq_len
         self.perm = None if sequential else self.rng.permutation(self.n_chunks)
-        self.chunk_cursor = 0
+        self.chunk_cursor = int(chunk_offset) % max(self.n_chunks, 1) if chunk_offset > 0 else 0
 
     def next_batch(self) -> Tuple[np.ndarray, np.ndarray]:
         B, T = self.batch_size, self.seq_len

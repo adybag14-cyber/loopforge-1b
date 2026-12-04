@@ -176,6 +176,123 @@ def test_factorized_embedding_and_kv_parity():
     assert max_diff < 1e-4, f"Factorized KV cache mismatch: {max_diff}"
 
 
+def test_v22_ortho_attnres_gated_lora_ouro_and_kv_parity():
+    for gmode in ("head", "element"):
+        cfg = ModelConfig(
+            name=f"tiny-v22-{gmode}",
+            vocab_size=256,
+            d_model=64,
+            n_heads=4,
+            n_kv_heads=2,
+            d_ff=128,
+            n_prelude=1,
+            n_core=2,
+            n_coda=1,
+            n_loops=4,
+            emb_dim=32,
+            max_seq_len=64,
+            ortho_input_injection=True,
+            use_loop_attnres=True,
+            gated_attn_mode=gmode,
+            use_value_residual=True,
+            loop_lora_rank=8,
+            use_exit_gate=True,
+            grad_checkpointing=False,
+        )
+        model = ChronoLoopTransformer(cfg)
+        est = cfg.estimate_stats()
+        act = model.count_parameters()
+        assert abs(est["unique_params"] - act["unique_params"]) <= 64, (est, act)
+
+        x = torch.randint(0, 256, (2, 16))
+        y = torch.randint(0, 256, (2, 16))
+        out = model(x, targets=y, return_loop_metrics=True, aux_loop_loss_weight=0.25, aux_loop_tokens=8)
+        assert out["loss"].isfinite()
+        assert len(out["loop_deltas"]) == 4
+        out["loss"].backward()
+
+        # Verify every active v2.2 parameter received finite gradients
+        for name, p in model.named_parameters():
+            if name == "loop_inj_norms.0.weight":
+                continue
+            assert p.grad is not None, f"Missing grad on {name}"
+            assert torch.isfinite(p.grad).all(), f"Non-finite grad on {name}"
+        assert model.loop_ortho_decay.grad[1:].abs().sum().item() > 0
+        assert model.loop_attnres_q.grad[1:].abs().sum().item() > 0
+        assert model.readout_attnres_q.grad.abs().sum().item() > 0
+        assert model.loop_lora_o_b.grad.abs().sum().item() > 0
+        assert model.loop_lora_d_b.grad.abs().sum().item() > 0
+        assert model.exit_gate.weight.grad.abs().sum().item() > 0
+        assert model.v_res_logits.grad[1:cfg.effective_layers].abs().sum().item() > 0
+
+        # Non-trivial random LoRA B & gates to stress KV-cache parity at trained & extrapolated K
+        with torch.no_grad():
+            model.loop_lora_o_b.normal_(0, 0.05)
+            model.loop_lora_d_b.normal_(0, 0.05)
+            model.loop_attnres_q.normal_(0, 0.2)
+            model.readout_attnres_q.normal_(0, 0.2)
+            for blk in list(model.prelude) + list(model.core) + list(model.coda):
+                blk.attn.g_proj.weight.normal_(0, 0.1)
+
+        model.eval()
+        seq = torch.randint(0, 256, (1, 10))
+        for k_test in (4, 6):
+            with torch.no_grad():
+                full_logits = model(seq, n_loops_override=k_test)["logits"][:, -1, :]
+                _, kvs = model.forward_cached_step(seq[:, :-1], past_kvs=None, n_loops_override=k_test)
+                step_logits, _ = model.forward_cached_step(seq[:, -1:], past_kvs=kvs, n_loops_override=k_test)
+            max_diff = (full_logits - step_logits).abs().max().item()
+            assert max_diff < 1e-4, f"v2.2 ({gmode}, K={k_test}) KV cache mismatch: {max_diff}"
+
+
+def test_v22_zero_init_graft_parity():
+    base_cfg = ModelConfig(
+        name="tiny-v21-base",
+        vocab_size=256,
+        d_model=64,
+        n_heads=4,
+        n_kv_heads=2,
+        d_ff=128,
+        n_prelude=0,
+        n_core=2,
+        n_coda=0,
+        n_loops=5,
+        emb_dim=32,
+        max_seq_len=64,
+        grad_checkpointing=False,
+    )
+    graft_cfg = ModelConfig(
+        name="tiny-v22-graft",
+        vocab_size=256,
+        d_model=64,
+        n_heads=4,
+        n_kv_heads=2,
+        d_ff=128,
+        n_prelude=0,
+        n_core=2,
+        n_coda=0,
+        n_loops=5,
+        emb_dim=32,
+        max_seq_len=64,
+        use_loop_attnres=True,
+        gated_attn_mode="head",
+        use_value_residual=True,
+        loop_lora_rank=8,
+        grad_checkpointing=False,
+    )
+    base_m = ChronoLoopTransformer(base_cfg).eval()
+    graft_m = ChronoLoopTransformer(graft_cfg).eval()
+    sd = base_m.state_dict()
+    graft_m.load_state_dict(sd, strict=False)
+    graft_m.apply_graft_zero_init(set(sd.keys()))
+    seq = torch.randint(0, 256, (2, 12))
+    with torch.no_grad():
+        l1 = base_m(seq)["logits"]
+        l2 = graft_m(seq)["logits"]
+    diff = (l1 - l2).abs().max().item()
+    assert diff < 0.05, f"Zero-init graft diverged from base model: max logit diff={diff}"
+
+
 if __name__ == "__main__":
     test_preset_parameter_budgets()
     test_looped_forward_and_test_time_scaling()
@@ -183,4 +300,6 @@ if __name__ == "__main__":
     test_muon_newton_schulz_and_wsd()
     test_fp8_linear_state_dict_parity_and_fast_muon_cpu()
     test_factorized_embedding_and_kv_parity()
+    test_v22_ortho_attnres_gated_lora_ouro_and_kv_parity()
+    test_v22_zero_init_graft_parity()
     print("ALL LOOPFORGE-1B UNIT TESTS PASSED!")

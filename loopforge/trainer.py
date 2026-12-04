@@ -194,6 +194,8 @@ class LoopForgeTrainer:
             if ckpt.exists():
                 sd = load_safetensors(str(ckpt), device="cpu")
                 model.load_state_dict(sd, strict=False)
+                if getattr(self.tcfg, "graft_zero_init", False):
+                    model.apply_graft_zero_init(set(sd.keys()))
                 model.to(device)
 
         if self.tcfg.bf16 and self.tcfg.bf16_weights and device.type == "cuda":
@@ -234,6 +236,7 @@ class LoopForgeTrainer:
             batch_size=self.tcfg.micro_batch_size,
             seed=self.tcfg.seed,
             sequential=False,
+            chunk_offset=int(getattr(self.tcfg, "train_chunk_offset", 0)),
         )
         val_loader = TokenMemmapLoader(
             self.tcfg.dataset_val,
@@ -295,6 +298,18 @@ class LoopForgeTrainer:
 
         anneal_start_step = int(self.tcfg.max_steps * (1.0 - self.tcfg.anneal_fraction)) if anneal_loader else self.tcfg.max_steps + 1
         final_step = 0
+        loop_rng = np.random.default_rng(self.tcfg.seed + 777)
+        t_k_min = int(getattr(self.tcfg, "train_loop_min", 0))
+        t_k_max = int(getattr(self.tcfg, "train_loop_max", 0))
+        elastic_k_enabled = (self.mcfg.n_loops > 1 and t_k_min > 0 and t_k_max > t_k_min)
+        if elastic_k_enabled:
+            ks = np.arange(t_k_min, t_k_max + 1)
+            # Peaked distribution centered on cfg.n_loops (gives ~45% weight to base K, explores +/-2)
+            raw_w = np.exp(-0.55 * np.abs(ks - self.mcfg.n_loops))
+            elastic_probs = raw_w / raw_w.sum()
+        else:
+            ks = None
+            elastic_probs = None
 
         for step in range(1, self.tcfg.max_steps + 1):
             if self.stop_event.is_set():
@@ -323,6 +338,10 @@ class LoopForgeTrainer:
             active_loader = anneal_loader if (anneal_loader is not None and step >= anneal_start_step) else train_loader
             phase_name = "anneal_hq" if (anneal_loader is not None and step >= anneal_start_step) else "pretrain"
 
+            step_k_override: Optional[int] = None
+            if elastic_k_enabled and ks is not None and elastic_probs is not None:
+                step_k_override = int(loop_rng.choice(ks, p=elastic_probs))
+
             loss_accum = 0.0
             loop_deltas: List[float] = []
             for micro in range(self.tcfg.grad_accum_steps):
@@ -333,9 +352,12 @@ class LoopForgeTrainer:
                     out = model(
                         x,
                         targets=y,
+                        n_loops_override=step_k_override,
                         chunk_size=self.tcfg.chunked_ce_size,
                         return_loop_metrics=(micro == 0 and (step % self.tcfg.log_interval == 0 or step == 1)),
                         aux_loop_loss_weight=self.tcfg.aux_loop_loss_weight,
+                        aux_loop_tokens=int(getattr(self.tcfg, "aux_loop_tokens", 256)),
+                        ouro_entropy_beta=float(getattr(self.tcfg, "ouro_entropy_beta", 0.01)),
                     )
                     loss = out["loss"] / self.tcfg.grad_accum_steps
                 loss.backward()

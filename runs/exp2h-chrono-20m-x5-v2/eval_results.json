@@ -1,0 +1,381 @@
+{
+  "run_name": "exp2h-chrono-20m-x5-v2",
+  "model_name": "chrono-20m-x5-v2",
+  "param_stats": {
+    "unique_params": 19916485,
+    "unique_params_m": 19.92,
+    "effective_params": 73109701,
+    "effective_params_m": 73.11,
+    "unique_layers": 3,
+    "effective_layers": 15,
+    "n_loops": 5
+  },
+  "ckpt_size_mb": 39.84,
+  "stage1_fineweb_val": {
+    "loss": 3.8661,
+    "ppl": 47.76,
+    "tokens_evaluated": 262144
+  },
+  "stage1_wikitext103": {
+    "loss": 4.5429,
+    "ppl": 93.96,
+    "tokens_evaluated": 262144
+  },
+  "fineweb_edu_val": {
+    "loss": 3.7652,
+    "ppl": 43.17,
+    "tokens_evaluated": 262144
+  },
+  "wikitext103_test": {
+    "loss": 4.4321,
+    "ppl": 84.11,
+    "tokens_evaluated": 262144
+  },
+  "hellaswag_200": {
+    "correct_raw": 69,
+    "correct_norm": 63,
+    "total": 200,
+    "acc_raw_pct": 34.5,
+    "acc_norm_pct": 31.5
+  },
+  "hellaswag_500": {
+    "correct_raw": 163,
+    "correct_norm": 158,
+    "total": 500,
+    "acc_raw_pct": 32.6,
+    "acc_norm_pct": 31.6
+  },
+  "arc_easy_200": {
+    "correct_raw": 80,
+    "correct_norm": 44,
+    "total": 200,
+    "acc_raw_pct": 40.0,
+    "acc_norm_pct": 22.0
+  },
+  "arc_easy_500": {
+    "correct_raw": 209,
+    "correct_norm": 156,
+    "total": 500,
+    "acc_raw_pct": 41.8,
+    "acc_norm_pct": 31.2
+  },
+  "arc_challenge_299": {
+    "correct_raw": 52,
+    "correct_norm": 70,
+    "total": 299,
+    "acc_raw_pct": 17.39,
+    "acc_norm_pct": 23.41
+  },
+  "openbookqa_500": {
+    "correct_raw": 76,
+    "correct_norm": 140,
+    "total": 500,
+    "acc_raw_pct": 15.2,
+    "acc_norm_pct": 28.0
+  },
+  "piqa_500": {
+    "correct_raw": 280,
+    "correct_norm": 291,
+    "total": 500,
+    "acc_raw_pct": 56.0,
+    "acc_norm_pct": 58.2
+  },
+  "winogrande_500": {
+    "correct_raw": 253,
+    "correct_norm": 246,
+    "total": 500,
+    "acc_raw_pct": 50.6,
+    "acc_norm_pct": 49.2
+  },
+  "lambada_500": {
+    "correct": 85,
+    "total": 500,
+    "acc_pct": 17.0,
+    "target_ppl": 270.1
+  },
+  "mean_7task_norm_k5": 34.09,
+  "k7_full_eval": {
+    "fineweb_edu_val": {
+      "loss": 3.7655,
+      "ppl": 43.19,
+      "tokens_evaluated": 262144
+    },
+    "wikitext103_test": {
+      "loss": 4.4348,
+      "ppl": 84.34,
+      "tokens_evaluated": 262144
+    },
+    "hellaswag_500": {
+      "correct_raw": 162,
+      "correct_norm": 158,
+      "total": 500,
+      "acc_raw_pct": 32.4,
+      "acc_norm_pct": 31.6
+    },
+    "arc_easy_500": {
+      "correct_raw": 209,
+      "correct_norm": 159,
+      "total": 500,
+      "acc_raw_pct": 41.8,
+      "acc_norm_pct": 31.8
+    },
+    "arc_challenge_299": {
+      "correct_raw": 53,
+      "correct_norm": 69,
+      "total": 299,
+      "acc_raw_pct": 17.73,
+      "acc_norm_pct": 23.08
+    },
+    "openbookqa_500": {
+      "correct_raw": 76,
+      "correct_norm": 141,
+      "total": 500,
+      "acc_raw_pct": 15.2,
+      "acc_norm_pct": 28.2
+    },
+    "piqa_500": {
+      "correct_raw": 279,
+      "correct_norm": 290,
+      "total": 500,
+      "acc_raw_pct": 55.8,
+      "acc_norm_pct": 58.0
+    },
+    "winogrande_500": {
+      "correct_raw": 254,
+      "correct_norm": 248,
+      "total": 500,
+      "acc_raw_pct": 50.8,
+      "acc_norm_pct": 49.6
+    },
+    "lambada_500": {
+      "correct": 84,
+      "total": 500,
+      "acc_pct": 16.8,
+      "target_ppl": 272.21
+    },
+    "mean_7task_norm_k7": 34.15
+  },
+  "test_time_loop_scaling": [
+    {
+      "loops": 1,
+      "effective_layers": 3,
+      "fineweb_loss": 7.3989,
+      "fineweb_ppl": 1634.24,
+      "wikitext103_ppl": 3895.76,
+      "arc_easy_200_norm": 17.0,
+      "arc_easy_200_raw": 28.0,
+      "hellaswag_200_norm": 31.0,
+      "eval_s": 6.63
+    },
+    {
+      "loops": 2,
+      "effective_layers": 6,
+      "fineweb_loss": 5.3726,
+      "fineweb_ppl": 215.41,
+      "wikitext103_ppl": 662.16,
+      "arc_easy_200_norm": 17.5,
+      "arc_easy_200_raw": 33.5,
+      "hellaswag_200_norm": 32.5,
+      "eval_s": 12.46
+    },
+    {
+      "loops": 3,
+      "effective_layers": 9,
+      "fineweb_loss": 4.1843,
+      "fineweb_ppl": 65.65,
+      "wikitext103_ppl": 165.32,
+      "arc_easy_200_norm": 20.0,
+      "arc_easy_200_raw": 37.0,
+      "hellaswag_200_norm": 33.0,
+      "eval_s": 18.53
+    },
+    {
+      "loops": 4,
+      "effective_layers": 12,
+      "fineweb_loss": 3.7559,
+      "fineweb_ppl": 42.77,
+      "wikitext103_ppl": 83.29,
+      "arc_easy_200_norm": 21.5,
+      "arc_easy_200_raw": 40.5,
+      "hellaswag_200_norm": 32.5,
+      "eval_s": 24.47
+    },
+    {
+      "loops": 5,
+      "effective_layers": 15,
+      "fineweb_loss": 3.741,
+      "fineweb_ppl": 42.14,
+      "wikitext103_ppl": 81.83,
+      "arc_easy_200_norm": 22.0,
+      "arc_easy_200_raw": 40.0,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 30.77
+    },
+    {
+      "loops": 6,
+      "effective_layers": 18,
+      "fineweb_loss": 3.741,
+      "fineweb_ppl": 42.14,
+      "wikitext103_ppl": 82.01,
+      "arc_easy_200_norm": 22.5,
+      "arc_easy_200_raw": 39.5,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 37.24
+    },
+    {
+      "loops": 7,
+      "effective_layers": 21,
+      "fineweb_loss": 3.7413,
+      "fineweb_ppl": 42.15,
+      "wikitext103_ppl": 82.05,
+      "arc_easy_200_norm": 23.0,
+      "arc_easy_200_raw": 40.0,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 43.57
+    },
+    {
+      "loops": 8,
+      "effective_layers": 24,
+      "fineweb_loss": 3.7414,
+      "fineweb_ppl": 42.16,
+      "wikitext103_ppl": 82.08,
+      "arc_easy_200_norm": 23.0,
+      "arc_easy_200_raw": 40.0,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 49.65
+    },
+    {
+      "loops": 10,
+      "effective_layers": 30,
+      "fineweb_loss": 3.7417,
+      "fineweb_ppl": 42.17,
+      "wikitext103_ppl": 82.14,
+      "arc_easy_200_norm": 23.0,
+      "arc_easy_200_raw": 39.5,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 63.41
+    },
+    {
+      "loops": 12,
+      "effective_layers": 36,
+      "fineweb_loss": 3.742,
+      "fineweb_ppl": 42.18,
+      "wikitext103_ppl": 82.2,
+      "arc_easy_200_norm": 23.5,
+      "arc_easy_200_raw": 40.0,
+      "hellaswag_200_norm": 31.5,
+      "eval_s": 76.82
+    }
+  ],
+  "v22_dynamics": {
+    "loop_deltas_k8": [
+      1.7798,
+      0.5709,
+      0.5765,
+      0.6456,
+      0.3264,
+      0.2182,
+      0.0874,
+      0.06
+    ],
+    "ortho_carryover_mean_per_loop": [
+      0.7311,
+      0.7253,
+      0.7257,
+      0.7238,
+      0.7263
+    ],
+    "ortho_carryover_max_per_loop": [
+      0.7311,
+      0.7732,
+      0.7732,
+      0.7535,
+      0.784
+    ],
+    "ortho_gamma_per_loop": [
+      0.5,
+      0.378,
+      0.4249,
+      0.4069,
+      0.4369
+    ],
+    "value_residual_alphas": [
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192,
+      0.1192
+    ],
+    "loop_attnres_recency_bias": 0.5,
+    "readout_attnres_recency_bias": 0.5
+  },
+  "sample_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+      "completion": " the plant converts its own energy to use for its production, as opposed to the human body.\n\"We have to make this process a long way in a very short time,\" said Professor Martin Stovelli, an assistant professor of chemistry at Stanford University and co-author of the paper. \"We don't know what the plant does, but we have to think about it.\"\nThe light source of the plant is used to produce oxygen, or more accurately, as the sun's rays. The light source is therefore absorbed in the form of light, and the light is stored in the chlorophyll, which is the main source of oxygen. The plant uses this energy to create the photosynthetic plants, which are called algae.\n\"Our research is ongoing,\" said Professor Paul B",
+      "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, the plant converts its own energy to use for its production, as opposed to the human body.\n\"We have to make this process a long way in a very short time,\" said Professor Martin Stovelli, an assistant professor of chemistry at Stanford University and co-author of the paper. \"We don't know what the plant does, but we have to think about it.\"\nThe light source of the plant is used to produce oxygen, or more accurately, as the sun's rays. The light source is therefore absorbed in the form of light, and the light is stored in the chlorophyll, which is the main source of oxygen. The plant uses this energy to create the photosynthetic plants, which are called algae.\n\"Our research is ongoing,\" said Professor Paul B",
+      "prompt_tokens": 17,
+      "generated_tokens": 160,
+      "prefill_ms": 18.5,
+      "decode_tok_s": 46.0,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+      "completion": " it is the sum of the two variables. So when a hash table is computed from a graph, the hash table is computed from a two-dimensional array of elements. The table with O(1) values is called the graph.\n\nA hash table is an example of a function that performs a single hash function. In this case, you would need to perform a hash table with O(2). The table with O(3) values is called the graph and the table with O(4).\n\n## Examples\n\n### Python #1\n\nTo implement the following hash table, we will use the `int` method of Python. The first step in calculating the hash table is to install it using pip:\n\n```python\n!pip install numpy\n",
+      "full_text": "In computer science, a hash table achieves O(1) average lookup time because it is the sum of the two variables. So when a hash table is computed from a graph, the hash table is computed from a two-dimensional array of elements. The table with O(1) values is called the graph.\n\nA hash table is an example of a function that performs a single hash function. In this case, you would need to perform a hash table with O(2). The table with O(3) values is called the graph and the table with O(4).\n\n## Examples\n\n### Python #1\n\nTo implement the following hash table, we will use the `int` method of Python. The first step in calculating the hash table is to install it using pip:\n\n```python\n!pip install numpy\n",
+      "prompt_tokens": 16,
+      "generated_tokens": 160,
+      "prefill_ms": 17.4,
+      "decode_tok_s": 49.1,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+      "completion": " introducing new ideas and techniques that challenged traditional notions of morality and authority. The term itself is often used interchangeably with the term \u201cthe power of a man\u201d, but it has been used to describe the way that humans are perceived as the greatest human beings (and the moral beings) in society.\nIt was in this sense that human beings were often depicted as the most powerful beings of their age, and they were frequently portrayed as the greatest human beings of their age. This means that there are more than one-sided human beings that have been portrayed as a significant human being (such as the natural world, the human mind, and the human race). A great deal of the literature on this topic is centered around the role of human beings in society. The term \u201chuman\ufffd",
+      "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by introducing new ideas and techniques that challenged traditional notions of morality and authority. The term itself is often used interchangeably with the term \u201cthe power of a man\u201d, but it has been used to describe the way that humans are perceived as the greatest human beings (and the moral beings) in society.\nIt was in this sense that human beings were often depicted as the most powerful beings of their age, and they were frequently portrayed as the greatest human beings of their age. This means that there are more than one-sided human beings that have been portrayed as a significant human being (such as the natural world, the human mind, and the human race). A great deal of the literature on this topic is centered around the role of human beings in society. The term \u201chuman\ufffd",
+      "prompt_tokens": 15,
+      "generated_tokens": 160,
+      "prefill_ms": 17.7,
+      "decode_tok_s": 47.5,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1.",
+      "completion": " Multiply both sides by 2.\n2. Multiply both sides by 3.\n3. Rewrite for x and y.\n4. Add the left side to the right of the other two.\n5. Add the left side to the right of the other two.\n6. Solve for y.\n7. Solve for x and y.\n8. Solve for x and y.\n9. Solve for y and x.\n10. Solve for x and y.\n11. Solve for x and y.\n12. Solve for y and x.\n13. Solve for y and x.\n14. Solve for y and y.\n15. Solve for x and y.\n16.",
+      "full_text": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1. Multiply both sides by 2.\n2. Multiply both sides by 3.\n3. Rewrite for x and y.\n4. Add the left side to the right of the other two.\n5. Add the left side to the right of the other two.\n6. Solve for y.\n7. Solve for x and y.\n8. Solve for x and y.\n9. Solve for y and x.\n10. Solve for x and y.\n11. Solve for x and y.\n12. Solve for y and x.\n13. Solve for y and x.\n14. Solve for y and y.\n15. Solve for x and y.\n16.",
+      "prompt_tokens": 29,
+      "generated_tokens": 160,
+      "prefill_ms": 17.3,
+      "decode_tok_s": 49.9,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n",
+      "completion": "    return 1/2 + 1/3 + 1/4\n```\n\nIn this code snippet, we first import the `argparse` library with the NumPy library. We then create a new ArrayList array `a` containing the elements of the list and calculate the indices of the elements. Finally, we return the index of each element in `a`. The resulting array is initialized with a value of `10`.\n\n### Calculating the Index\n\nThe index of the element in the sorted list is calculated using the following formula:\n\n$$\n\\text{a} = \\frac{\\sum_{i=1}^{n} x_i}{\\sqrt{2}}\n$$\n\nwhere $x$ is the number of elements",
+      "full_text": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n    return 1/2 + 1/3 + 1/4\n```\n\nIn this code snippet, we first import the `argparse` library with the NumPy library. We then create a new ArrayList array `a` containing the elements of the list and calculate the indices of the elements. Finally, we return the index of each element in `a`. The resulting array is initialized with a value of `10`.\n\n### Calculating the Index\n\nThe index of the element in the sorted list is calculated using the following formula:\n\n$$\n\\text{a} = \\frac{\\sum_{i=1}^{n} x_i}{\\sqrt{2}}\n$$\n\nwhere $x$ is the number of elements",
+      "prompt_tokens": 33,
+      "generated_tokens": 160,
+      "prefill_ms": 19.1,
+      "decode_tok_s": 48.1,
+      "active_loops": 5,
+      "effective_layers": 15
+    }
+  ],
+  "avg_decode_tok_s": 48.1,
+  "eval_elapsed_s": 882.5
+}

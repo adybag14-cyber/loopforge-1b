@@ -27,6 +27,12 @@ class ModelConfig:
     peri_ln: bool = True             # Sandwich Pre+Post RMSNorm inside residual branches
     use_input_injection: bool = True # Gated prelude/embed highway injected each loop
     use_loop_embed: bool = True      # Learned per-loop step embedding & residual gates
+    ortho_input_injection: bool = False  # OrthoInj: Q_q(Lambda * s) + gamma * q (arXiv:2610.06833)
+    use_loop_attnres: bool = False       # Kimi/Moonshot Attention Residuals across loop states + readout
+    gated_attn_mode: str = "none"        # Qwen NeurIPS 2025 Gated Attention: "none" | "head" | "element"
+    use_value_residual: bool = False     # ResFormer v0 value residual across virtual layers
+    loop_lora_rank: int = 0              # Per-loop low-rank specialization on core o_proj & down_proj
+    use_exit_gate: bool = False          # Ouro per-token halting hazard gate with entropy reg
     dropout: float = 0.0
     grad_checkpointing: bool = True
 
@@ -50,6 +56,10 @@ class ModelConfig:
 
         # Exact per-block parameters
         attn_p = d * (self.n_heads * hd) + 2 * d * kv_d + d * d
+        if self.gated_attn_mode == "head":
+            attn_p += d * self.n_heads
+        elif self.gated_attn_mode == "element":
+            attn_p += d * (self.n_heads * hd)
         mlp_p = 3 * d * self.d_ff
         norm_p = (4 * d if self.peri_ln else 2 * d) + (2 * hd if self.qk_norm else 0)
         layer_p = attn_p + mlp_p + norm_p
@@ -71,6 +81,18 @@ class ModelConfig:
             if self.use_input_injection:
                 loop_p += self.n_loops * d  # per-loop highway RMSNorm weights
                 loop_p += self.n_loops      # per-loop injection gate scalars
+                if self.ortho_input_injection:
+                    loop_p += self.n_loops * d  # per-channel contractive carryover Lambda_k
+            if self.use_loop_attnres:
+                loop_p += (self.n_loops + 1) * d + d + 2  # loop + readout queries, key_norm, recency biases
+            if self.loop_lora_rank > 0:
+                r = self.loop_lora_rank
+                # o_proj (d->d) + down_proj (d_ff->d) per (loop, core_layer)
+                loop_p += self.n_loops * self.n_core * r * ((d + d) + (self.d_ff + d))
+            if self.use_exit_gate:
+                loop_p += d + 1
+        if self.use_value_residual:
+            loop_p += max(self.effective_layers, 32)
 
         unique_params = emb_p + self.unique_layers * layer_p + final_norm_p + loop_p
         effective_params = emb_p + self.effective_layers * layer_p + final_norm_p + loop_p
@@ -218,6 +240,29 @@ PRESETS: Dict[str, ModelConfig] = {
         use_loop_embed=True,
         grad_checkpointing=False,
     ),
+    "chrono-20m-x5-v2": ModelConfig(
+        name="chrono-20m-x5-v2",
+        vocab_size=50304,
+        d_model=640,
+        n_heads=10,
+        n_kv_heads=2,
+        d_ff=1792,
+        n_prelude=0,
+        n_core=3,
+        n_coda=0,
+        n_loops=5,
+        emb_dim=128,
+        max_seq_len=1024,
+        qk_norm=True,
+        peri_ln=True,
+        use_input_injection=True,
+        use_loop_embed=True,
+        ortho_input_injection=True,
+        use_loop_attnres=True,
+        gated_attn_mode="head",
+        use_value_residual=True,
+        grad_checkpointing=False,
+    ),
 }
 
 
@@ -257,6 +302,12 @@ class TrainConfig:
     compile_mode: str = "max-autotune-no-cudagraphs"  # Beats slow Windows cuBLAS via Triton 128x128x64 GEMMs
     chunked_ce_size: int = 4096          # Token chunk size for memory-efficient cross-entropy
     aux_loop_loss_weight: float = 0.0    # Optional intermediate loop supervision (0 = pure final CE)
+    aux_loop_tokens: int = 256           # Causal prefix tokens for fast intermediate deep supervision
+    train_loop_min: int = 0              # Elastic-depth min K during training (0 = fixed cfg.n_loops)
+    train_loop_max: int = 0              # Elastic-depth max K during training (0 = fixed cfg.n_loops)
+    ouro_entropy_beta: float = 0.01      # Ouro exit-gate entropy regularization weight
+    train_chunk_offset: int = 0          # Starting chunk cursor into shuffled train permutation
+    graft_zero_init: bool = False        # Identity-initialize newly grafted v2.2 modules on resume
     out_dir: str = "runs"
 
     @property

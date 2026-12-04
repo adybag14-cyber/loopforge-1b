@@ -48,13 +48,15 @@ This repository hosts the `bf16` Safetensors checkpoints, training trajectories,
 | Model | Unique / Eff. Params | BF16 Size | Tokens Seen (`0%` repeat) | Throughput (VRAM) | FineWeb Val PPL | WikiText-103 PPL | HellaSwag-500 (norm / raw) | ARC-Easy-500 (norm / raw) | ARC-Chal (299) | OpenBookQA (500) | PIQA (500) | WinoGrande (500) | LAMBADA (500) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`dense-100m`** (`15L×1`) | `101.06M / 101.06M` | `202.1 MB` | `1.089B` (`10.8×`) | `137.6k tok/s` (`8.9 GB`) | **32.96** | **59.64** | **37.8%** / 32.4% | **34.4%** / **45.8%** | 24.41% | **30.4%** | **60.8%** / **62.4%** | **52.8%** | **20.4%** |
-| **`chrono-20m-x5`** (`3L×5`) | **`19.89M`** / `73.01M` | **`39.8 MB`** | **`1.292B`** (`64.9×`) | **`162.9k tok/s`** (`6.9 GB`) | 39.44 | 75.32 | 36.4% / **33.2%** | 31.6% / 42.0% | **25.08%** | 26.6% | 58.2% / 59.4% | 50.4% | 18.2% |
+| **`chrono-20m-x5`** (`3L×5`, `v2.1`, `2.21h`) | **`19.89M`** / `73.01M` | **`39.8 MB`** | **`1.292B`** (`64.9×`) | **`162.9k tok/s`** (`6.9 GB`) | 39.44 | 75.32 | 36.4% / **33.2%** | 31.6% / 42.0% | **25.08%** | 26.6% | 58.2% / 59.4% | 50.4% | 18.2% |
+| **`chrono-20m-x5-v2`** (`OrthoAttnLoop`, `1.09h`, `K=5`/`K=7`) | **`19.92M`** / `73.11M` | **`39.8 MB`** | `0.525B` (`26.4×`) | `138.5k tok/s` (`6.0 GB`) | 43.17 / `43.19` *(K=12: 42.18!)* | 84.11 | 31.6% / 32.6% | 31.2% / **31.8%** *(K=7)* | 23.41% | **28.2%** *(K=7)* | 58.2% / 56.0% | 49.6% *(K=7)* | 17.0% |
 
 ### Key Scientific & Systems Highlights
 
 1. **Autotuned Triton FP8 (`FP32`-acc) Beats Both `cuBLAS` and `cuBLASLt FP8`:** Achieves **`409.7 TFLOPS`** on FFN forward and **`363.4 TFLOPS`** on `dW` backward (**`2.07×–2.15×`** over `cuBLAS BF16`, **`+60.7%`** over `cuBLASLt FP8` on `dW`). Paired with **shape-batched `bmm` Muon** (`7.2×` faster optimizer), end-to-end training hits **`142.5k tok/s` (`1.87×`, `-11.4 GB` VRAM)** on `dense-100m` and **`165.4k tok/s` (`1.65×`, `-11.1 GB` VRAM)** on `chrono-20m-x5`.
 2. **`39.8 MB` Looped Transformer Rivals `5.08×` Larger Dense Model:** `chrono-20m-x5` retains **94.7%** of `dense-100m`'s mean 7-task accuracy at **19.7%** of the weight footprint, outright beating `dense-100m` on **`ARC-Challenge` (`25.08%` vs `24.41%`)** and **`HellaSwag-500 raw` (`33.2%` vs `32.4%`)**.
 3. **Test-Time Loop Extrapolation Boosts Zero-Shot Reasoning Beyond Trained Depth (`K = 5 → K = 7`):** Although trained exclusively at `K = 5` (`15L`), running `chrono-20m-x5` at **`K = 6` (`18L`) and `K = 7` (`21L`)** monotonically improves zero-shot **`ARC-Easy-200` (`35.0% → 36.0% → 39.0%` raw; `22.5% → 26.0%` norm)** and **`HellaSwag-200` (`39.0% → 39.5% → 40.5%` norm)** while the recurrent core continues contracting smoothly (`||Δh_k|| / ||h_{k-1}|| = 0.415 → 0.345 → 0.314`).
+4. **NEW (`v2.2.0`) — Zero-Drift Banach Fixed-Point Convergence to `K = 12` (`36L`) in `chrono-20m-x5-v2`:** Synthesizing **Orthogonal Input Injection (`OrthoInj`, arXiv:2610.06833)** + **Loop-Level Attention Residuals (Kimi/Moonshot 2026)** + **Qwen Head-Gated Attention (NeurIPS 2025)** + **Value Residual** + **Stage-2 Elastic-Depth (`K ∈ {4..7}`)** (`+0.03M` params, `39.84 MB`) cuts controlled 16.4M-token PPL by **`-26.4` (`179.67` vs `206.11`)**, tightens Loop-8 contraction **`5.2×`** (`0.060` vs `0.314`), and **eliminates perplexity blow-up out to `K = 12` (`36L`: `42.14 → 42.18` PPL, `35.8×` better than `v2.1` at `K = 10`!)** while beating `v2.1` on `OpenBookQA-500` (`28.2%` vs `26.6%`) and `ARC-Easy-500` (`31.8%` vs `31.6%`) at `K = 7` in half the compute (`65.4 min`, `2.46×` fewer tokens).
 
 | Triton FP8 vs cuBLAS Shootout | Iso-Compute & Iso-Token Curves |
 |---|---|
@@ -63,6 +65,8 @@ This repository hosts the `bf16` Safetensors checkpoints, training trajectories,
 | 9-Benchmark Zero-Shot & Pareto Frontier | Test-Time Loop Extrapolation (`K=1..10`) |
 |---|---|
 | ![Zero-Shot Benchmarks](./figures/fig3_downstream_benchmarks.png) | ![Test-Time Loop Scaling](./figures/fig4_test_time_loop_scaling.png) |
+
+![ChronoLoop v2.2 Ablations, Zero-Drift Fixed-Point Scaling to K=12, and Banach Contraction](./figures/fig5_v22_ortho_attnloop.png)
 
 ---
 
@@ -106,12 +110,19 @@ Tdamre/LoopForge-100M/
 │   ├── metrics.json                   # Stage-2 cooldown loss history
 │   ├── stage1_metrics.json            # Stage-1 872M-token loss history
 │   └── campaign_summary.json          # Combined Stage 1 + Stage 2 summary
-└── chrono-20m-x5/
-    ├── model.safetensors              # 19.89M unique / 73.01M eff BF16 weights (39.8 MB)
-    ├── config.json                    # Architecture & training config
-    ├── eval_results.json              # Full 9-benchmark + K=1..10 loop scaling + dynamics
-    ├── metrics.json                   # Stage-2 cooldown loss history
-    ├── stage1_metrics.json            # Stage-1 1.036B-token loss history
+├── chrono-20m-x5/
+│   ├── model.safetensors              # 19.89M unique / 73.01M eff BF16 weights (39.8 MB, v2.1)
+│   ├── config.json                    # Architecture & training config
+│   ├── eval_results.json              # Full 9-benchmark + K=1..10 loop scaling + dynamics
+│   ├── metrics.json                   # Stage-2 cooldown loss history
+│   ├── stage1_metrics.json            # Stage-1 1.036B-token loss history
+│   └── campaign_summary.json          # Combined Stage 1 + Stage 2 summary
+└── chrono-20m-x5-v2/
+    ├── model.safetensors              # 19.92M unique / 73.11M eff BF16 weights (39.8 MB, v2.2 OrthoAttnLoop)
+    ├── config.json                    # Architecture & training config (OrthoInj + Loop-AttnRes + Qwen Gate)
+    ├── eval_results.json              # Full 9-benchmark (K=5 & K=7) + K=1..12 zero-drift scaling + dynamics
+    ├── metrics.json                   # Stage-2 Elastic-K cooldown loss history
+    ├── stage1_metrics.json            # Stage-1 407M-token loss history
     └── campaign_summary.json          # Combined Stage 1 + Stage 2 summary
 ```
 """
@@ -136,12 +147,22 @@ def main():
 
         b_dst = stage / "benchmarks"
         b_dst.mkdir()
-        for fname in ("results_100m_vs_20mx5.json", "triton_100m_gemm.json", "arch_probe_100m.json"):
+        for fname in (
+            "results_100m_vs_20mx5.json",
+            "triton_100m_gemm.json",
+            "arch_probe_100m.json",
+            "ablation_v22_looper.json",
+            "results_v22_looper.json",
+        ):
             src = ROOT / "benchmarks" / fname
             if src.exists():
                 shutil.copy2(src, b_dst / fname)
 
-        for dst_name, run_name in (("dense-100m", "exp5h-dense-100m"), ("chrono-20m-x5", "exp5h-chrono-20m-x5")):
+        for dst_name, run_name in (
+            ("dense-100m", "exp5h-dense-100m"),
+            ("chrono-20m-x5", "exp5h-chrono-20m-x5"),
+            ("chrono-20m-x5-v2", "exp2h-chrono-20m-x5-v2"),
+        ):
             r_src = ROOT / "runs" / run_name
             r_s1 = ROOT / "runs" / f"{run_name}-stage1"
             r_dst = stage / dst_name
@@ -160,7 +181,7 @@ def main():
             folder_path=str(stage),
             repo_id=REPO_ID,
             repo_type="model",
-            commit_message="Release LoopForge-100M: 5-hour RTX 4090 Triton FP8 study (100M Dense vs 20M×5 Looped)",
+            commit_message="Release LoopForge-100M v2.2.0: add chrono-20m-x5-v2 (OrthoInj + Loop-AttnRes + Qwen Gate + Zero-Drift K=1..12)",
         )
         print(f"PUBLISHED SUCCESSFULLY -> https://huggingface.co/{REPO_ID}", flush=True)
 

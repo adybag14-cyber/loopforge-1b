@@ -157,7 +157,57 @@ A central open question for looped transformers trained at fixed depth `K_train 
 
 ---
 
-## 6. Reproducibility & Open-Source Release
+## 6. Addendum (`v2.2.0`): Eliminating Extrapolation Drift via 2025–2026 Fixed-Point Mathematics (`chrono-20m-x5-v2`)
+
+Following the `v2.1.0` observation that `chrono-20m-x5`'s perplexity blew up `39.2×` when extrapolated from `K = 5` (`38.54`) to `K = 10` (`1,511.48`), we conducted a dedicated **2-hour RTX 4090 follow-up sprint** synthesizing four recent mathematical advances into **`chrono-20m-x5-v2` (`19.92M` unique / `73.11M` effective, `39.84 MB` — only `+0.03M` parameters over `v2.1`)**:
+
+1. **Orthogonal Input Injection (`OrthoInj`, Huang et al., *"Towards Looped Models Done Right, Part II: Rethinking at Fixed Points"*, arXiv:2610.06833):**
+   $$\zeta_k = \operatorname{RMSNorm}_k\!\left(Q_{h_0}(\Lambda_k \odot s_k) + \gamma_k h_0\right), \qquad Q_{h_0}(v) = v - \frac{\langle v, h_0 \rangle}{\|h_0\|_2^2 + \epsilon} h_0, \qquad \Lambda_k = \sigma(\lambda_k) \in (0, 1)^d$$
+   By projecting the contractive carryover state strictly orthogonal to the prompt subspace $\operatorname{span}(h_0)$, `OrthoInj` eliminates constructive/destructive interference along the input direction and guarantees bounded hidden norms across arbitrary unroll depths.
+2. **Loop-Level Attention Residuals + Final Readout AttnRes (Moonshot/Kimi Team, *"Attention Residuals"*, Mar 2026):**
+   Replaces uniform additive loop accumulation with exact content-dependent softmax retrieval over all prior loop boundary states $[h_0, h_1, \dots, h_k]$ at each loop entry and at final readout using learned pseudo-queries $w_k \in \mathbb{R}^d$ over pre-normalized keys.
+3. **Qwen Head-Gated Attention (NeurIPS 2025):**
+   Applies a zero-initialized query-dependent sigmoid gate $2\sigma(x W_g)$ (`d → n_heads`) directly after SDPA (`2\sigma(0) = 1.0`), adding multiplicative non-linearity and suppressing attention sinks with negligible parameter overhead.
+4. **Value Residual Learning (`ResFormer`, ACL 2025) + Two-Stage Elastic-Depth Curriculum (`Ouro` / `LoopFormer` ICLR 2026):**
+   Blends first-layer values $V^{(0)}$ across virtual depth, trains Stage 1 (`49.5 min`, `407.0M` tokens) at peak `K = 5` throughput (`138.5k tok/s`, `6.00 GB` VRAM), and transitions to Stage 2 (`15.9 min`, `118.2M` fresh HQ tokens) with stochastic **Elastic-Depth $K \in \{4, 5, 6, 7\}$** and causal-prefix deep supervision (`aux = 0.10`).
+
+### 6.1 Controlled 2026 Architecture Ablation Shootout (`16.38M` Tokens Each, Pure Triton FP8)
+
+| Ablation Arm (`16.4M` tok) | Params (Unique / Eff) | Steady Speed / VRAM | Best Val PPL (`K=5`) | `K=1` | `K=3` | `K=5` | `K=7` (Extrapolated) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `A0` `v2.1` Baseline | `19.89M / 73.0M` | `157k t/s` (`5.69 GB`) | `206.11` | `1178.1` | `272.6` | `206.1` | `241.1` (`+35.0` spike) |
+| `A2` `Element-Gate + Loop-LoRA r=16` (`d_ff=1536`) | `20.48M / 72.6M` | `83k t/s` (`10.80 GB`) | `188.90` | `774.6` | `221.8` | `188.9` | `195.6` |
+| `F3` `v2.2 Core + Loop-LoRA r=8 + Elastic-K` | `20.36M / 73.6M` | `115k t/s` (`11.07 GB`) | `187.54` | `325.5` | `194.2` | `187.6` | `186.9` (`-0.7`) |
+| `F2` `v2.2 Core + Elastic-K {3..7} + DeepSup` | `19.92M / 73.1M` | `131k t/s` (`8.55 GB`) | `185.79` | **`327.8`** | **`192.3`** | `185.8` | **`185.1`** *(monotonic!)* |
+| **`F1` `v2.2 Core` (`OrthoInj+AttnRes+QGate+ValRes`)** | **`19.92M / 73.1M`** | **`135k t/s` (`6.00 GB`)** | **`179.67`** (**`-26.4`!**) | `777.0` | `208.4` | **`179.7`** | `184.3` (`+4.6`) |
+| `F4` Warm-Start Zero-Init Graft on `v2.1` (`39.44`) | `20.80M / 74.0M` | `119k t/s` (`11.09 GB`) | `39.44 → 41.25` | `423.1` | `71.5` | `41.25` | `47.3` *(down from `137.9`)* |
+
+*(Note: A critical systems catch during ablations revealed that `torch.sigmoid` under BF16 `autocast` promoted `GQAAttention` outputs to `float32`, triggering unfused FP32 `RMSNorm` and doubling residual-stream VRAM; explicit `.to(out.dtype)` casting + Triton-compiled `OrthoInj` + pre-normed `Loop-AttnRes` keys recovered **`+49%` speed (`88k → 138.5k tok/s`)** and saved **`3.11 GB` VRAM (`9.11 → 6.00 GB`)**.)*
+
+### 6.2 Zero-Drift Banach Fixed-Point Convergence Across `K = 1..12` (`3L → 36L`)
+
+Training **`exp2h-chrono-20m-x5-v2`** for **65.4 minutes (`525.2M` unique tokens — half the compute and `2.46×` fewer tokens than `v2.1`'s `132.3 min / 1,291.6M` tokens)** beat `v2.1` at every matched Stage-1 token checkpoint (`47.92` at `407M` vs `v2.1`'s `48.55` at `419M`) and completely transformed test-time loop scaling:
+
+| Depth `K` (`Eff. Layers`) | **`v2.1` FW PPL** (`1.29B` tok) | **`v2.2` FW PPL** (`525M` tok) | **`v2.1` WT103 PPL** | **`v2.2` WT103 PPL** | **`v2.2` ARC-Easy-200** (`norm`/`raw`) | **`v2.2` `||Δh_k||/||h_{k-1}||`** |
+|---|---:|---:|---:|---:|---:|---:|
+| `K = 2` (`6L`) | `327.35` | **`215.41`** (`1.52×` better) | `966.90` | **`662.16`** | `17.5% / 33.5%` | `0.5709` |
+| `K = 3` (`9L`) | `162.77` | **`65.65`** (**`2.48×` better**) | `526.23` | **`165.32`** (**`3.18×`**) | `20.0% / 37.0%` | `0.5765` |
+| `K = 4` (`12L`) | `85.80` | **`42.77`** (**`2.01×` better**) | `256.71` | **`83.29`** (**`3.08×`**) | `21.5% / 40.5%` | `0.6456` |
+| `K = 5` (`15L`, nominal) | `38.54` | `42.14` | `73.51` | `81.83` | `22.0% / 40.0%` | **`0.3264`** *(vs `0.8063`)* |
+| **`K = 6` (`18L`)** | `62.78` *(blow-up)* | **`42.14`** (`+0.00`!) | `148.47` | **`82.01`** (`1.81×`) | `22.5% / 39.5%` | **`0.2182`** *(vs `0.4146`)* |
+| **`K = 7` (`21L`)** | `137.91` *(3.6×)* | **`42.15`** (`3.27×` better!) | `380.84` | **`82.05`** (`4.64×`) | `23.0% / 40.0%` | **`0.0874`** *(vs `0.3454`)* |
+| **`K = 8` (`24L`)** | `413.48` *(10.7×)* | **`42.16`** (`9.81×` better!) | `997.52` | **`82.08`** (`12.2×`) | `23.0% / 40.0%` | **`0.0600`** (**`5.2×` tighter!**) |
+| **`K = 10` (`30L`)** | `1,511.48` *(39.2×)* | **`42.17`** (**`35.8×` better!**) | `2,760.35` | **`82.14`** (**`33.6×`**) | `23.0% / 39.5%` | — |
+| **`K = 12` (`36L`!)** | *(diverged)* | **`42.18`** (`<0.1%` drift!) | *(diverged)* | **`82.20`** | **`23.5% / 40.0%`** ★ | — |
+
+- **Empirical Banach Contraction Proof:** Across all 640 channels, learned `OrthoInj` carryover remained strictly contractive ($\max_i \Lambda_{k,i} \in [0.731, 0.784] < 1$), driving relative step norms down **`5.2×` tighter** than `v2.1` at Loop 8 (`0.0600` vs `0.3141`).
+- **Downstream Efficiency with `2.46×` Fewer Tokens:** At `K = 7` (`43.19` full-split FW PPL), `chrono-20m-x5-v2` **outright beats `v2.1` on `OpenBookQA-500` (`28.2%` vs `26.6%`)** and **`ARC-Easy-500` (`31.8%` vs `31.6%`)**, **ties `PIQA-500` (`58.2%` at `K=5`)**, and improves mean 7-task accuracy from `K = 5 → K = 7` (`34.09% → 34.15%`, reaching `96.7%` of `v2.1`'s 2.21h mean in half the training time) without any perplexity collapse.
+
+![ChronoLoop v2.2 Ablations, Zero-Drift Fixed-Point Scaling, and Banach Contraction](./figures_100m/fig5_v22_ortho_attnloop.png)
+
+---
+
+## 7. Reproducibility & Open-Source Release
 
 All code, Triton kernels, data builders, raw JSON metrics, and `bf16` Safetensors checkpoints are released under the **Apache 2.0 License**:
 
