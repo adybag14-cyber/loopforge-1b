@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from loopforge.config import PRESETS, ModelConfig, TrainConfig
+from loopforge.fp8 import DynamicFP8Linear
 from loopforge.model import ChronoLoopTransformer
 from loopforge.optim import build_optimizer, get_lr_multiplier, zeropower_via_newtonschulz5
 
@@ -19,12 +20,18 @@ def test_preset_parameter_budgets():
     s330 = PRESETS["chrono-330m-x3"].estimate_stats()
     s200 = PRESETS["chrono-200m-x5"].estimate_stats()
     s1b = PRESETS["dense-1b"].estimate_stats()
+    s100 = PRESETS["dense-100m"].estimate_stats()
+    s20 = PRESETS["chrono-20m-x5"].estimate_stats()
     assert 320.0 <= s330["unique_params_m"] <= 340.0, s330
     assert s330["effective_layers"] == 30 and s330["n_loops"] == 3
     assert 195.0 <= s200["unique_params_m"] <= 210.0, s200
     assert s200["effective_layers"] == 25 and s200["n_loops"] == 5
     assert 995.0 <= s1b["unique_params_m"] <= 1015.0, s1b
     assert s1b["effective_layers"] == 20 and s1b["n_loops"] == 1
+    assert 98.0 <= s100["unique_params_m"] <= 103.0, s100
+    assert s100["effective_layers"] == 15 and s100["n_loops"] == 1
+    assert 19.0 <= s20["unique_params_m"] <= 21.0, s20
+    assert s20["effective_layers"] == 15 and s20["n_loops"] == 5
 
 
 def test_looped_forward_and_test_time_scaling():
@@ -98,9 +105,82 @@ def test_muon_newton_schulz_and_wsd():
     assert abs(get_lr_multiplier(100, 100, 10, "wsd", 0.25, 0.05) - 0.05) < 1e-6
 
 
+def test_fp8_linear_state_dict_parity_and_fast_muon_cpu():
+    # Verify DynamicFP8Linear preserves exact nn.Linear state_dict keys and CPU fallback works seamlessly
+    lin = torch.nn.Linear(64, 128, bias=False)
+    fp8_lin = DynamicFP8Linear(lin, fast_accum=True, backend="auto")
+    assert set(lin.state_dict().keys()) == set(fp8_lin.state_dict().keys())
+    x = torch.randn(2, 16, 64)
+    assert torch.allclose(lin(x), fp8_lin(x), atol=1e-5)
+
+    # Verify TrainConfig full-stack defaults + fast_muon CPU fallback
+    cfg = ModelConfig(
+        name="tiny-fp8-test",
+        vocab_size=128,
+        d_model=64,
+        n_heads=4,
+        n_kv_heads=2,
+        d_ff=128,
+        n_prelude=0,
+        n_core=1,
+        n_coda=0,
+        n_loops=1,
+        max_seq_len=32,
+        grad_checkpointing=False,
+    )
+    model = ChronoLoopTransformer(cfg)
+    tcfg = TrainConfig(use_fp8=True, fast_muon=True, compile_mode="max-autotune-no-cudagraphs")
+    opt = build_optimizer(model, tcfg)
+    inp = torch.randint(0, 128, (2, 16))
+    tgt = torch.randint(0, 128, (2, 16))
+    loss = model(inp, targets=tgt)["loss"]
+    loss.backward()
+    opt.step()
+    assert loss.isfinite()
+
+
+def test_factorized_embedding_and_kv_parity():
+    cfg = ModelConfig(
+        name="tiny-factorized-loop",
+        vocab_size=256,
+        d_model=64,
+        n_heads=4,
+        n_kv_heads=2,
+        d_ff=128,
+        n_prelude=0,
+        n_core=2,
+        n_coda=0,
+        n_loops=5,
+        emb_dim=32,
+        max_seq_len=64,
+        grad_checkpointing=False,
+    )
+    model = ChronoLoopTransformer(cfg)
+    est = cfg.estimate_stats()
+    act = model.count_parameters()
+    assert abs(est["unique_params"] - act["unique_params"]) <= 64, (est, act)
+    x = torch.randint(0, 256, (2, 16))
+    y = torch.randint(0, 256, (2, 16))
+    out = model(x, targets=y, return_loop_metrics=True)
+    assert out["loss"].isfinite()
+    assert len(out["loop_deltas"]) == 5
+    out["loss"].backward()
+
+    model.eval()
+    seq = torch.randint(0, 256, (1, 10))
+    with torch.no_grad():
+        full_logits = model(seq)["logits"][:, -1, :]
+        _, kvs = model.forward_cached_step(seq[:, :-1], past_kvs=None)
+        step_logits, _ = model.forward_cached_step(seq[:, -1:], past_kvs=kvs)
+    max_diff = (full_logits - step_logits).abs().max().item()
+    assert max_diff < 1e-4, f"Factorized KV cache mismatch: {max_diff}"
+
+
 if __name__ == "__main__":
     test_preset_parameter_budgets()
     test_looped_forward_and_test_time_scaling()
     test_kv_cache_exact_parity()
     test_muon_newton_schulz_and_wsd()
+    test_fp8_linear_state_dict_parity_and_fast_muon_cpu()
+    test_factorized_embedding_and_kv_parity()
     print("ALL LOOPFORGE-1B UNIT TESTS PASSED!")

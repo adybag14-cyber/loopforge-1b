@@ -4,10 +4,13 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Build Native C GUI](https://github.com/adybag14-cyber/loopforge-1b/actions/workflows/build.yml/badge.svg)](https://github.com/adybag14-cyber/loopforge-1b/actions/workflows/build.yml)
-[![HuggingFace Models](https://img.shields.io/badge/HuggingFace-Tdamre%2FLoopForge--1B-ffd21e.svg)](https://huggingface.co/Tdamre/LoopForge-1B)
+[![HuggingFace 1B](https://img.shields.io/badge/HuggingFace-Tdamre%2FLoopForge--1B-ffd21e.svg)](https://huggingface.co/Tdamre/LoopForge-1B)
+[![HuggingFace 100M vs 20Mx5](https://img.shields.io/badge/HuggingFace-Tdamre%2FLoopForge--100M-ff9d00.svg)](https://huggingface.co/Tdamre/LoopForge-100M)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch 2.4+](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
 
+> **NEW (`v2.1.0`) — 5-Hour RTX 4090 Triton FP8 Research Study (`100M Dense` vs. `20M×5 Looped`):** Read the complete paper in **[`docs/RESEARCH_100M_VS_20Mx5.md`](./docs/RESEARCH_100M_VS_20Mx5.md)** and download both `bf16` checkpoints (`202 MB` / `39.8 MB`) from **[`Tdamre/LoopForge-100M`](https://huggingface.co/Tdamre/LoopForge-100M)**. Autotuned **Triton FP8 (`FP32`-acc)** hits **`409.7 TFLOPS`** (**`2.15×`** vs `cuBLAS BF16`, **`+60.7%`** vs `cuBLASLt FP8` on `dW`), accelerating full-step training by **`1.87×`** (`142.5k tok/s` Dense) and **`1.65×`** (`165.4k tok/s` Looped) with **`-11.4 GB` VRAM**. Over 2.20 hours each (`1.09B` / `1.29B` unique tokens), **`chrono-20m-x5` (`19.89M` unique / `39.8 MB`, 5.08× smaller)** beats `dense-100m` on `ARC-Challenge` (`25.08%` vs `24.41%`) and `HellaSwag raw` (`33.2%` vs `32.4%`), and extrapolating test-time loops from `K=5 → K=7` boosts zero-shot `ARC-Easy-200` (`35.0% → 39.0%`) and `HellaSwag-200` (`39.0% → 40.5%`)!
+>
 > **Native C Desktop App (`v2.0.0`, Zero Ports, Apache 2.0):** Download prebuilt standalone executables (`LoopForge1B-windows-x64.exe` ~240 KB, `loopforge-gui-linux-x64`) directly from **[GitHub Releases](https://github.com/adybag14-cyber/loopforge-1b/releases)** — zero localhost ports, zero browser required (uses anonymous OS pipes to talk to the PyTorch CUDA engine).
 >
 > **Pretrained Weights (`v2.0.0`, Apache 2.0):** All 5 trained `bf16` Safetensors checkpoints — including the new **8-Hour Flagship `champion-v2-dense-1b` (`1.005B` params, `413.4M` unique tokens, FineWeb-Edu Val PPL `27.07`, WikiText-103 PPL `48.22`, ARC-Easy `55.5%`)** alongside the v1 shootout & looped champion models (`champion-1b-chrono-200m-x5`, `arena-chrono-200m-x5`, `arena-chrono-330m-x3`, `arena-dense-1b`) — are available on HuggingFace at **[`Tdamre/LoopForge-1B`](https://huggingface.co/Tdamre/LoopForge-1B)** (`hf download Tdamre/LoopForge-1B --include "champion-v2-dense-1b/*" --local-dir runs`).
@@ -68,6 +71,29 @@ All three 1B-effective architectures share our unified modern transformer block 
 | **`chrono-330m-x3`** | 1536 | 12 / 4 (hd=128) | 4096 | `0 + 10×3 + 0` | **329.00M** | **832.45M** | **30L** | 2.53× | 5.56 |
 | **`chrono-200m-x5`** | 1536 | 12 / 4 (hd=128) | 4096 | `0 + 5×5 + 0` | **203.15M** | **706.59M** | **25L** | 3.48× | 4.71 |
 | **`dense-1b`** | 2048 | 16 / 4 (hd=128) | 5632 | `0 + 20×1 + 0` | **1,004.97M** | **1,004.97M** | **20L** | 1.00× | 6.53 |
+| **`dense-100m`** *(E=128)* | 768 | 12 / 4 (hd=64) | 2048 | `0 + 15×1 + 0` | **101.06M** | **101.06M** | **15L** | 1.00× | 0.75 |
+| **`chrono-20m-x5`** *(E=128)* | 640 | 10 / 2 (hd=64) | 1792 | `0 + 3×5 + 0` | **19.89M** | **73.01M** | **15L** | 3.67× | 0.56 |
+
+---
+
+## New (`v2.1.0`): 5-Hour RTX 4090 Triton FP8 Study — `100M Dense` vs. `20M×5 Looped`
+
+Full technical report: **[`docs/RESEARCH_100M_VS_20Mx5.md`](./docs/RESEARCH_100M_VS_20Mx5.md)** · HuggingFace Weights: **[`Tdamre/LoopForge-100M`](https://huggingface.co/Tdamre/LoopForge-100M)**
+
+Using our **autotuned Triton FP8 (`E4M3` fwd / `E5M2` bwd, strict `FP32`-acc)** GEMM engine (`409.7 TFLOPS` FFN fwd, `363.4 TFLOPS` `dW` — **`2.15×`** over `cuBLAS BF16`, **`+60.7%`** over `cuBLASLt FP8` on `dW`) and **shape-batched `bmm` Muon** (`7.2×` faster optimizer), we trained `dense-100m` (`101.06M`, `202 MB`) and `chrono-20m-x5` (`19.89M` unique / `39.8 MB`, exact `5.08×` compression) head-to-head for **2.20 hours each** on **2.91B unique open-source tokens** (`0%` repetition):
+
+| Model (2.20h each, Triton FP8) | Unique / Eff. | Tokens Seen | Speed (VRAM) | FineWeb PPL | WT103 PPL | HellaSwag-500 | ARC-Easy-500 | ARC-Chal | OBQA | PIQA | WinoGrande | LAMBADA |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`exp5h-dense-100m`** | `101.1M / 101.1M` | `1.089B` | `137.6k t/s` (`8.9 GB`) | **32.96** | **59.64** | **37.8%** / 32.4% | **34.4%** / **45.8%** | 24.41% | **30.4%** | **60.8%** / **62.4%** | **52.8%** | **20.4%** |
+| **`exp5h-chrono-20m-x5`** | **`19.9M`** / `73.0M` | **`1.292B`** | **`162.9k t/s` (`6.9 GB`)** | 39.44 | 75.32 | 36.4% / **33.2%** | 31.6% / 42.0% | **25.08%** | 26.6% | 58.2% / 59.4% | 50.4% | 18.2% |
+
+| RTX 4090 Triton FP8 vs cuBLAS Shootout | Iso-Compute & Iso-Token Scaling Curves |
+|---|---|
+| ![Triton FP8 vs cuBLAS](./docs/figures_100m/fig1_triton_vs_cublas_rtx4090.png) | ![Scaling Curves](./docs/figures_100m/fig2_scaling_trajectories.png) |
+
+| 9-Benchmark Zero-Shot & Pareto Frontier | Test-Time Loop Extrapolation (`K=1..10`, peaks at `K=7`!) |
+|---|---|
+| ![Zero-Shot Benchmarks](./docs/figures_100m/fig3_downstream_benchmarks.png) | ![Test-Time Loop Scaling](./docs/figures_100m/fig4_test_time_loop_scaling.png) |
 
 ---
 

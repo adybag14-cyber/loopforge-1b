@@ -1,0 +1,145 @@
+{
+  "run_name": "exp5h-dense-100m",
+  "model_name": "dense-100m",
+  "param_stats": {
+    "unique_params": 101056896,
+    "unique_params_m": 101.06,
+    "effective_params": 101056896,
+    "effective_params_m": 101.06,
+    "unique_layers": 15,
+    "effective_layers": 15,
+    "n_loops": 1
+  },
+  "ckpt_size_mb": 202.13,
+  "fineweb_edu_val": {
+    "loss": 3.4954,
+    "ppl": 32.96,
+    "tokens_evaluated": 262144
+  },
+  "wikitext103_test": {
+    "loss": 4.0882,
+    "ppl": 59.64,
+    "tokens_evaluated": 262144
+  },
+  "hellaswag_200": {
+    "correct_raw": 69,
+    "correct_norm": 82,
+    "total": 200,
+    "acc_raw_pct": 34.5,
+    "acc_norm_pct": 41.0
+  },
+  "hellaswag_500": {
+    "correct_raw": 162,
+    "correct_norm": 189,
+    "total": 500,
+    "acc_raw_pct": 32.4,
+    "acc_norm_pct": 37.8
+  },
+  "arc_easy_200": {
+    "correct_raw": 89,
+    "correct_norm": 57,
+    "total": 200,
+    "acc_raw_pct": 44.5,
+    "acc_norm_pct": 28.5
+  },
+  "arc_easy_500": {
+    "correct_raw": 229,
+    "correct_norm": 172,
+    "total": 500,
+    "acc_raw_pct": 45.8,
+    "acc_norm_pct": 34.4
+  },
+  "arc_challenge_299": {
+    "correct_raw": 58,
+    "correct_norm": 73,
+    "total": 299,
+    "acc_raw_pct": 19.4,
+    "acc_norm_pct": 24.41
+  },
+  "openbookqa_500": {
+    "correct_raw": 92,
+    "correct_norm": 152,
+    "total": 500,
+    "acc_raw_pct": 18.4,
+    "acc_norm_pct": 30.4
+  },
+  "piqa_500": {
+    "correct_raw": 312,
+    "correct_norm": 304,
+    "total": 500,
+    "acc_raw_pct": 62.4,
+    "acc_norm_pct": 60.8
+  },
+  "winogrande_500": {
+    "correct_raw": 261,
+    "correct_norm": 264,
+    "total": 500,
+    "acc_raw_pct": 52.2,
+    "acc_norm_pct": 52.8
+  },
+  "lambada_500": {
+    "correct": 102,
+    "total": 500,
+    "acc_pct": 20.4,
+    "target_ppl": 84.99
+  },
+  "sample_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+      "completion": " photosynthetic plants convert sunlight into chemical energy, while plant cells convert photosynthetic materials into carbohydrates, proteins, and fats. The conversion of carbohydrates to energy is a fundamental aspect of plant growth and development.\nThe ability of plants to produce energy is essential for their survival and reproduction. They use photosynthesis as a means to extract the necessary nutrients from the soil, such as carbon dioxide and water, and convert them into chemical energy.\nIn addition to producing energy, photosynthetic plants also produce oxygen. Oxygen is a component of plant cells that is required for photosynthesis. Plants can also produce oxygen by using photosynthesis as an energy source.\nPhotosynthesis is a complex process that involves various steps. It is primarily a natural process, which includes the conversion of sunlight into chemical energy",
+      "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, photosynthetic plants convert sunlight into chemical energy, while plant cells convert photosynthetic materials into carbohydrates, proteins, and fats. The conversion of carbohydrates to energy is a fundamental aspect of plant growth and development.\nThe ability of plants to produce energy is essential for their survival and reproduction. They use photosynthesis as a means to extract the necessary nutrients from the soil, such as carbon dioxide and water, and convert them into chemical energy.\nIn addition to producing energy, photosynthetic plants also produce oxygen. Oxygen is a component of plant cells that is required for photosynthesis. Plants can also produce oxygen by using photosynthesis as an energy source.\nPhotosynthesis is a complex process that involves various steps. It is primarily a natural process, which includes the conversion of sunlight into chemical energy",
+      "prompt_tokens": 17,
+      "generated_tokens": 160,
+      "prefill_ms": 33.2,
+      "decode_tok_s": 54.0,
+      "active_loops": 1,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+      "completion": " it is used to store the data in the memory. A hash table is used to store data that is not in the memory. In the following code snippet, the hash table is used to store the data that is not in the memory.\n\n```python\nfor i in range(0, len(data_table)):\n    hash_table = hash_table[i]\n    for j in range(len(data_table)):\n        hash_table[j] += hash_table[i - 1]\n    return hash_table\n```\n\nIn this code, we are creating a hash table with four lists of numbers and one list of integers. We then use the `",
+      "full_text": "In computer science, a hash table achieves O(1) average lookup time because it is used to store the data in the memory. A hash table is used to store data that is not in the memory. In the following code snippet, the hash table is used to store the data that is not in the memory.\n\n```python\nfor i in range(0, len(data_table)):\n    hash_table = hash_table[i]\n    for j in range(len(data_table)):\n        hash_table[j] += hash_table[i - 1]\n    return hash_table\n```\n\nIn this code, we are creating a hash table with four lists of numbers and one list of integers. We then use the `",
+      "prompt_tokens": 16,
+      "generated_tokens": 160,
+      "prefill_ms": 15.2,
+      "decode_tok_s": 54.2,
+      "active_loops": 1,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+      "completion": " introducing new technologies, innovations, and ideas. One such innovation was the invention of the steam engine, which revolutionized transportation and navigation.\n\n*Example:* Imagine if you could drive a car and see what it looked like! That's exactly what steam engines did \u2013 they could generate power for all kinds of vehicles, from cars to trucks to trains.\n\n**Chapter 2: What is a Steam Engine?**\nA steam engine works similarly to a mechanical engine but uses powerful engines instead of electricity. Instead of using electricity, the steam moves through pipes and drives a small motor that spins a spinning crank.\n\nThe main difference between a steam engine and a mechanical engine lies in how much energy is required to move the steam from one place to another. As the steam travels across the",
+      "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by introducing new technologies, innovations, and ideas. One such innovation was the invention of the steam engine, which revolutionized transportation and navigation.\n\n*Example:* Imagine if you could drive a car and see what it looked like! That's exactly what steam engines did \u2013 they could generate power for all kinds of vehicles, from cars to trucks to trains.\n\n**Chapter 2: What is a Steam Engine?**\nA steam engine works similarly to a mechanical engine but uses powerful engines instead of electricity. Instead of using electricity, the steam moves through pipes and drives a small motor that spins a spinning crank.\n\nThe main difference between a steam engine and a mechanical engine lies in how much energy is required to move the steam from one place to another. As the steam travels across the",
+      "prompt_tokens": 15,
+      "generated_tokens": 160,
+      "prefill_ms": 15.2,
+      "decode_tok_s": 53.6,
+      "active_loops": 1,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1.",
+      "completion": " Identify the roots of the quadratic equation.\n2. Substitute x = a in the original equation to find the unknown value.\n3. Multiply both sides by 2 to get the final answer.\n4. Repeat steps 3-5 until you have completed the square step.\n\nExample 4:\n\nFind the equation of the tangent line to the curve y=x^2 + 1 at the point (6, -4).\nSolution:\nWe know that, the tangent line to the curve at (6, -4) is the slope of the tangent line at the point (6, -4).\n\nThe equation of the tangent line to the curve y = x^2 + 1 at the point (6, -",
+      "full_text": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1. Identify the roots of the quadratic equation.\n2. Substitute x = a in the original equation to find the unknown value.\n3. Multiply both sides by 2 to get the final answer.\n4. Repeat steps 3-5 until you have completed the square step.\n\nExample 4:\n\nFind the equation of the tangent line to the curve y=x^2 + 1 at the point (6, -4).\nSolution:\nWe know that, the tangent line to the curve at (6, -4) is the slope of the tangent line at the point (6, -4).\n\nThe equation of the tangent line to the curve y = x^2 + 1 at the point (6, -",
+      "prompt_tokens": 29,
+      "generated_tokens": 160,
+      "prefill_ms": 16.1,
+      "decode_tok_s": 52.9,
+      "active_loops": 1,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n",
+      "completion": "    return arr[0]\n```\n\nThis function is used to perform binary search on a list of lists. It takes the number of elements in the list as input and returns the sorted list. The `range()` function is used to determine the range of the sorted list.\n\nThe `index()` method of the binary search function is used to find the index of the first element in the sorted list. The `return()` method is used to return the index of the second element in the sorted list.\n\n### Conclusion\n\nIn this textbook, we have explored the concept of binary search and its application in data analysis. We have seen how binary search can be used to find the largest possible value in a given set of lists. This knowledge is",
+      "full_text": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n    return arr[0]\n```\n\nThis function is used to perform binary search on a list of lists. It takes the number of elements in the list as input and returns the sorted list. The `range()` function is used to determine the range of the sorted list.\n\nThe `index()` method of the binary search function is used to find the index of the first element in the sorted list. The `return()` method is used to return the index of the second element in the sorted list.\n\n### Conclusion\n\nIn this textbook, we have explored the concept of binary search and its application in data analysis. We have seen how binary search can be used to find the largest possible value in a given set of lists. This knowledge is",
+      "prompt_tokens": 33,
+      "generated_tokens": 160,
+      "prefill_ms": 13.7,
+      "decode_tok_s": 54.0,
+      "active_loops": 1,
+      "effective_layers": 15
+    }
+  ],
+  "avg_decode_tok_s": 53.7,
+  "eval_elapsed_s": 189.3
+}

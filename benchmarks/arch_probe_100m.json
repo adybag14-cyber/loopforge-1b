@@ -1,0 +1,74 @@
+[
+  {
+    "name": "dense-100m-fullE",
+    "unique_m": 101.58,
+    "eff_m": 101.58,
+    "tokens_m": 10.49,
+    "steady_tok_s": 133367.8,
+    "avg_tok_s": 93041.3,
+    "peak_vram_gb": 5.23,
+    "val_loss": 5.1004,
+    "val_ppl": 164.09,
+    "loop_deltas": [
+      2.2344
+    ],
+    "power_w": 309.7,
+    "temp_c": 51
+  },
+  {
+    "name": "dense-100m-E128",
+    "unique_m": 101.06,
+    "eff_m": 101.06,
+    "tokens_m": 10.49,
+    "steady_tok_s": 134490.2,
+    "avg_tok_s": 125728.5,
+    "peak_vram_gb": 7.84,
+    "val_loss": 5.3167,
+    "val_ppl": 203.71,
+    "loop_deltas": [
+      2.1665
+    ],
+    "power_w": 402.3,
+    "temp_c": 54
+  },
+  {
+    "name": "chrono-20m-x5-d640",
+    "unique_m": 19.89,
+    "eff_m": 73.01,
+    "tokens_m": 10.49,
+    "steady_tok_s": 165380.5,
+    "avg_tok_s": 124682.0,
+    "peak_vram_gb": 6.9,
+    "val_loss": 5.5074,
+    "val_ppl": 246.51,
+    "loop_deltas": [
+      0.778,
+      0.537,
+      0.3256,
+      0.2602,
+      0.219
+    ],
+    "power_w": 407.7,
+    "temp_c": 70
+  },
+  {
+    "name": "chrono-20m-x5-d512",
+    "unique_m": 19.95,
+    "eff_m": 73.47,
+    "tokens_m": 10.49,
+    "steady_tok_s": 136011.0,
+    "avg_tok_s": 110726.1,
+    "peak_vram_gb": 7.1,
+    "val_loss": 5.5273,
+    "val_ppl": 251.46,
+    "loop_deltas": [
+      0.8926,
+      0.5333,
+      0.3161,
+      0.2595,
+      0.2363
+    ],
+    "power_w": 368.5,
+    "temp_c": 53
+  }
+]

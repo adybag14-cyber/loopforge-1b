@@ -22,7 +22,7 @@ def main() -> None:
     targets = list((ROOT / "benchmarks").glob("*.json"))
     for run_dir in (ROOT / "runs").glob("*"):
         if run_dir.is_dir():
-            for name in ("config.json", "metrics.json", "eval_results.json"):
+            for name in ("config.json", "metrics.json", "eval_results.json", "campaign_summary.json"):
                 fp = run_dir / name
                 if fp.exists():
                     targets.append(fp)

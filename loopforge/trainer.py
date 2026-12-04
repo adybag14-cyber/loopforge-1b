@@ -17,6 +17,7 @@ from safetensors.torch import save_file as save_safetensors
 
 from .config import ModelConfig, TrainConfig
 from .data import TokenMemmapLoader
+from .fp8 import convert_model_blocks_to_fp8, supports_fp8
 from .model import ChronoLoopTransformer
 from .optim import build_optimizer, get_lr_multiplier
 
@@ -198,11 +199,24 @@ class LoopForgeTrainer:
         if self.tcfg.bf16 and self.tcfg.bf16_weights and device.type == "cuda":
             model.to(dtype=torch.bfloat16)
 
+        fp8_layers_converted = 0
+        if getattr(self.tcfg, "use_fp8", False) and self.tcfg.bf16 and device.type == "cuda" and supports_fp8():
+            fp8_layers_converted = convert_model_blocks_to_fp8(
+                model,
+                fast_accum=getattr(self.tcfg, "fp8_fast_accum", True),
+                backend=getattr(self.tcfg, "fp8_backend", "auto"),
+            )
+
         if self.tcfg.use_compile and device.type == "cuda":
+            cmode = getattr(self.tcfg, "compile_mode", "max-autotune-no-cudagraphs") or "default"
+            # When all block linears are already FP8 (_scaled_mm), default compile fuses casts/norms/SwiGLU
+            # quickly in ~2s; use max-autotune-no-cudagraphs on BF16 blocks & lm_head to beat slow cuBLAS!
+            blk_mode = "default" if fp8_layers_converted > 0 else cmode
             try:
-                model.prelude = torch.nn.ModuleList([torch.compile(b) for b in model.prelude])
-                model.core = torch.nn.ModuleList([torch.compile(b) for b in model.core])
-                model.coda = torch.nn.ModuleList([torch.compile(b) for b in model.coda])
+                model.prelude = torch.nn.ModuleList([torch.compile(b, mode=blk_mode) for b in model.prelude])
+                model.core = torch.nn.ModuleList([torch.compile(b, mode=blk_mode) for b in model.core])
+                model.coda = torch.nn.ModuleList([torch.compile(b, mode=blk_mode) for b in model.coda])
+                model.enable_compiled_ce(mode=cmode)
             except Exception:
                 pass
 
@@ -420,6 +434,8 @@ class LoopForgeTrainer:
             "best_step": best_step,
             "loop_deltas": last_val.get("loop_deltas", []),
             "optimizer": self.tcfg.optimizer,
+            "fp8_layers": fp8_layers_converted,
+            "fast_muon": bool(getattr(self.tcfg, "fast_muon", False)),
             "stopped_early": self.stop_event.is_set(),
             "run_dir": str(self.run_dir),
         }

@@ -22,6 +22,7 @@ class ModelConfig:
     rope_theta: float = 100000.0
     norm_eps: float = 1e-6
     tie_embeddings: bool = True
+    emb_dim: int = 0                 # Optional ALBERT/MobileLLM factorized embedding bottleneck (0 = full d_model)
     qk_norm: bool = True             # Per-head RMSNorm on Q and K before RoPE
     peri_ln: bool = True             # Sandwich Pre+Post RMSNorm inside residual branches
     use_input_injection: bool = True # Gated prelude/embed highway injected each loop
@@ -53,7 +54,12 @@ class ModelConfig:
         norm_p = (4 * d if self.peri_ln else 2 * d) + (2 * hd if self.qk_norm else 0)
         layer_p = attn_p + mlp_p + norm_p
 
-        emb_p = self.vocab_size * d * (1 if self.tie_embeddings else 2)
+        e_dim = self.emb_dim if self.emb_dim > 0 else d
+        if self.emb_dim > 0:
+            # Factorized vocab table (V * E) + input projection (E * d) + output projection (d * E)
+            emb_p = self.vocab_size * e_dim * (1 if self.tie_embeddings else 2) + 2 * e_dim * d
+        else:
+            emb_p = self.vocab_size * d * (1 if self.tie_embeddings else 2)
         final_norm_p = d
 
         # Loop conditioning parameters (negligible size, high expressivity)
@@ -72,7 +78,8 @@ class ModelConfig:
         non_emb_effective = self.effective_layers * layer_p
 
         # 6 * N_active FLOPs/token (fwd + bwd) + attention quadratic term 12 * L_eff * d * T
-        matmul_flops_per_tok = 6 * (non_emb_effective + self.vocab_size * d)
+        lm_active = self.vocab_size * e_dim + (2 * e_dim * d if self.emb_dim > 0 else 0)
+        matmul_flops_per_tok = 6 * (non_emb_effective + lm_active)
         attn_flops_per_tok = 12 * self.effective_layers * d * T
         total_flops_per_tok = matmul_flops_per_tok + attn_flops_per_tok
 
@@ -173,6 +180,44 @@ PRESETS: Dict[str, ModelConfig] = {
         use_loop_embed=False,
         grad_checkpointing=True,
     ),
+    "dense-100m": ModelConfig(
+        name="dense-100m",
+        vocab_size=50304,
+        d_model=768,
+        n_heads=12,
+        n_kv_heads=4,
+        d_ff=2048,
+        n_prelude=0,
+        n_core=15,
+        n_coda=0,
+        n_loops=1,
+        emb_dim=128,
+        max_seq_len=1024,
+        qk_norm=True,
+        peri_ln=True,
+        use_input_injection=False,
+        use_loop_embed=False,
+        grad_checkpointing=False,
+    ),
+    "chrono-20m-x5": ModelConfig(
+        name="chrono-20m-x5",
+        vocab_size=50304,
+        d_model=640,
+        n_heads=10,
+        n_kv_heads=2,
+        d_ff=1792,
+        n_prelude=0,
+        n_core=3,
+        n_coda=0,
+        n_loops=5,
+        emb_dim=128,
+        max_seq_len=1024,
+        qk_norm=True,
+        peri_ln=True,
+        use_input_injection=True,
+        use_loop_embed=True,
+        grad_checkpointing=False,
+    ),
 }
 
 
@@ -204,7 +249,12 @@ class TrainConfig:
     seed: int = 42
     bf16: bool = True
     bf16_weights: bool = True            # Native BF16 params + Split-FP32 Kahan optimizer (~1.5x faster)
-    use_compile: bool = True             # Block-level torch.compile Triton fusion (~1.8x faster)
+    use_fp8: bool = True                 # Dynamic FP8 (E4M3 fwd / E5M2 bwd) on CC >= 8.9 (RTX 4090+)
+    fp8_fast_accum: bool = True          # Fast accumulation in _scaled_mm (411 TFLOPS on RTX 4090)
+    fp8_backend: str = "auto"            # "auto" | "cublaslt" | "triton"
+    fast_muon: bool = True               # Compiled Hybrid 3xFP8+2xBF16 NS5 + fused Split-FP32 Kahan update
+    use_compile: bool = True             # Block + lm_head torch.compile Triton fusion
+    compile_mode: str = "max-autotune-no-cudagraphs"  # Beats slow Windows cuBLAS via Triton 128x128x64 GEMMs
     chunked_ce_size: int = 4096          # Token chunk size for memory-efficient cross-entropy
     aux_loop_loss_weight: float = 0.0    # Optional intermediate loop supervision (0 = pure final CE)
     out_dir: str = "runs"

@@ -10,6 +10,7 @@ runs/*/model.safetensors
 runs/*/best.safetensors
 runs/*/latest.safetensors
 runs/probe-*/
+runs/_probes/
 runs/*-stage1/
 runs/*-stage2/
 *.pt

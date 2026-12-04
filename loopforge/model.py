@@ -165,13 +165,39 @@ def _chunked_linear_ce_fn(h_chunk: torch.Tensor, weight: torch.Tensor, y_chunk: 
     return F.cross_entropy(logits.float(), y_chunk, reduction="sum")
 
 
+def _linear_ce_mean_fn(h_flat: torch.Tensor, weight: torch.Tensor, y_flat: torch.Tensor) -> torch.Tensor:
+    logits = F.linear(h_flat, weight)
+    return F.cross_entropy(logits.float(), y_flat)
+
+
+def _chunked_factorized_ce_fn(
+    h_chunk: torch.Tensor, out_proj_w: torch.Tensor, wte_w: torch.Tensor, y_chunk: torch.Tensor
+) -> torch.Tensor:
+    logits = F.linear(F.linear(h_chunk, out_proj_w), wte_w)
+    return F.cross_entropy(logits.float(), y_chunk, reduction="sum")
+
+
+def _factorized_ce_mean_fn(
+    h_flat: torch.Tensor, out_proj_w: torch.Tensor, wte_w: torch.Tensor, y_flat: torch.Tensor
+) -> torch.Tensor:
+    logits = F.linear(F.linear(h_flat, out_proj_w), wte_w)
+    return F.cross_entropy(logits.float(), y_flat)
+
+
 class ChronoLoopTransformer(nn.Module):
     """Unified Dense & Depth-Recurrent Looped Transformer (330M×3, 200M×5, 1B Dense, or custom)."""
 
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.cfg = cfg
-        self.wte = nn.Embedding(cfg.vocab_size, cfg.d_model)
+        e_dim = cfg.emb_dim if cfg.emb_dim > 0 else cfg.d_model
+        self.wte = nn.Embedding(cfg.vocab_size, e_dim)
+        if cfg.emb_dim > 0:
+            self.emb_in_proj = nn.Linear(e_dim, cfg.d_model, bias=False)
+            self.emb_out_proj = nn.Linear(cfg.d_model, e_dim, bias=False)
+        else:
+            self.emb_in_proj = None
+            self.emb_out_proj = None
         self.emb_norm = RMSNorm(cfg.d_model, cfg.norm_eps)
         self.prelude = nn.ModuleList([ChronoBlock(cfg) for _ in range(cfg.n_prelude)])
         self.core = nn.ModuleList([ChronoBlock(cfg) for _ in range(cfg.n_core)])
@@ -181,7 +207,7 @@ class ChronoLoopTransformer(nn.Module):
         if cfg.tie_embeddings:
             self.lm_head = None
         else:
-            self.lm_head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
+            self.lm_head = nn.Linear(e_dim, cfg.vocab_size, bias=False)
 
         # Depth-recurrence conditioning modules (only for looped models)
         if cfg.n_loops > 1:
@@ -196,13 +222,33 @@ class ChronoLoopTransformer(nn.Module):
 
         self.register_buffer("rope_cos", torch.empty(0), persistent=False)
         self.register_buffer("rope_sin", torch.empty(0), persistent=False)
+        self._ce_mean_fn = _linear_ce_mean_fn
+        self._ce_chunk_fn = _chunked_linear_ce_fn
+        self._fce_mean_fn = _factorized_ce_mean_fn
+        self._fce_chunk_fn = _chunked_factorized_ce_fn
         self._init_weights()
+
+    def enable_compiled_ce(self, mode: str = "max-autotune-no-cudagraphs") -> None:
+        """Compile lm_head linear + cross-entropy so the (B*T, d) x (d, V) GEMM uses Triton instead of slow cuBLAS."""
+        try:
+            self._ce_mean_fn = torch.compile(_linear_ce_mean_fn, mode=mode)
+            self._ce_chunk_fn = torch.compile(_chunked_linear_ce_fn, mode=mode)
+            self._fce_mean_fn = torch.compile(_factorized_ce_mean_fn, mode=mode)
+            self._fce_chunk_fn = torch.compile(_chunked_factorized_ce_fn, mode=mode)
+        except Exception:
+            self._ce_mean_fn = _linear_ce_mean_fn
+            self._ce_chunk_fn = _chunked_linear_ce_fn
+            self._fce_mean_fn = _factorized_ce_mean_fn
+            self._fce_chunk_fn = _chunked_factorized_ce_fn
 
     def _init_weights(self) -> None:
         d = self.cfg.d_model
         std = 0.02
         out_std = std / math.sqrt(2.0 * max(self.cfg.effective_layers, 1))
         nn.init.normal_(self.wte.weight, mean=0.0, std=std)
+        if self.emb_in_proj is not None:
+            nn.init.normal_(self.emb_in_proj.weight, mean=0.0, std=1.0 / math.sqrt(self.emb_in_proj.in_features))
+            nn.init.normal_(self.emb_out_proj.weight, mean=0.0, std=1.0 / math.sqrt(d))
         if self.lm_head is not None:
             nn.init.normal_(self.lm_head.weight, mean=0.0, std=std)
 
@@ -266,23 +312,47 @@ class ChronoLoopTransformer(nn.Module):
     def _lm_weight(self) -> torch.Tensor:
         return self.wte.weight if self.lm_head is None else self.lm_head.weight
 
+    def _embed_tokens(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.wte(input_ids)
+        if self.emb_in_proj is not None:
+            h = self.emb_in_proj(h)
+        return self.emb_norm(h)
+
+    def _project_logits(self, h: torch.Tensor) -> torch.Tensor:
+        if self.emb_out_proj is not None:
+            h = self.emb_out_proj(h)
+        return F.linear(h, self._lm_weight())
+
     def compute_chunked_loss(self, h: torch.Tensor, targets: torch.Tensor, chunk_size: int = 1024) -> torch.Tensor:
         h_flat = h.reshape(-1, h.shape[-1])
         y_flat = targets.reshape(-1)
         weight = self._lm_weight()
         n = h_flat.shape[0]
+        if self.emb_out_proj is not None:
+            out_w = self.emb_out_proj.weight
+            if n <= chunk_size:
+                return self._fce_mean_fn(h_flat, out_w, weight, y_flat)
+            loss_sum = torch.zeros((), device=h.device, dtype=torch.float32)
+            for i in range(0, n, chunk_size):
+                hc = h_flat[i : i + chunk_size]
+                yc = y_flat[i : i + chunk_size]
+                if self.training:
+                    loss_sum = loss_sum + checkpoint(self._fce_chunk_fn, hc, out_w, weight, yc, use_reentrant=False)
+                else:
+                    loss_sum = loss_sum + self._fce_chunk_fn(hc, out_w, weight, yc)
+            return loss_sum / n
+
         if n <= chunk_size:
-            logits = F.linear(h_flat, weight)
-            return F.cross_entropy(logits.float(), y_flat)
+            return self._ce_mean_fn(h_flat, weight, y_flat)
 
         loss_sum = torch.zeros((), device=h.device, dtype=torch.float32)
         for i in range(0, n, chunk_size):
             hc = h_flat[i : i + chunk_size]
             yc = y_flat[i : i + chunk_size]
             if self.training:
-                loss_sum = loss_sum + checkpoint(_chunked_linear_ce_fn, hc, weight, yc, use_reentrant=False)
+                loss_sum = loss_sum + checkpoint(self._ce_chunk_fn, hc, weight, yc, use_reentrant=False)
             else:
-                loss_sum = loss_sum + _chunked_linear_ce_fn(hc, weight, yc)
+                loss_sum = loss_sum + self._ce_chunk_fn(hc, weight, yc)
         return loss_sum / n
 
     def forward(
@@ -302,7 +372,7 @@ class ChronoLoopTransformer(nn.Module):
             offset = past_kvs[0][0].shape[2]
 
         cos, sin = self._get_rope(T, offset, input_ids.device)
-        h = self.emb_norm(self.wte(input_ids))
+        h = self._embed_tokens(input_ids)
 
         active_loops = n_loops_override if n_loops_override is not None else self.cfg.n_loops
         new_kvs: Optional[List[Tuple[torch.Tensor, torch.Tensor]]] = [] if use_cache else None
@@ -379,7 +449,7 @@ class ChronoLoopTransformer(nn.Module):
             out["loss"] = total_loss
             out["ce_loss"] = main_loss.detach()
         else:
-            out["logits"] = F.linear(h, self._lm_weight())
+            out["logits"] = self._project_logits(h)
 
         return out
 
@@ -394,7 +464,7 @@ class ChronoLoopTransformer(nn.Module):
         B, T = input_ids.shape
         offset = past_kvs[0][0].shape[2] if past_kvs else 0
         cos, sin = self._get_rope(T, offset, input_ids.device)
-        h = self.emb_norm(self.wte(input_ids))
+        h = self._embed_tokens(input_ids)
         active_loops = n_loops_override if n_loops_override is not None else self.cfg.n_loops
         new_kvs: List[Tuple[torch.Tensor, torch.Tensor]] = []
         vlayer = 0
@@ -454,5 +524,5 @@ class ChronoLoopTransformer(nn.Module):
             vlayer += 1
 
         h = self.final_norm(h[:, -1:, :])
-        logits = F.linear(h, self._lm_weight())
+        logits = self._project_logits(h)
         return logits[:, -1, :], new_kvs

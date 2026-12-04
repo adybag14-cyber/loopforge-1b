@@ -1,0 +1,323 @@
+{
+  "run_name": "exp5h-chrono-20m-x5",
+  "model_name": "chrono-20m-x5",
+  "param_stats": {
+    "unique_params": 19889571,
+    "unique_params_m": 19.89,
+    "effective_params": 73005987,
+    "effective_params_m": 73.01,
+    "unique_layers": 3,
+    "effective_layers": 15,
+    "n_loops": 5
+  },
+  "ckpt_size_mb": 39.78,
+  "fineweb_edu_val": {
+    "loss": 3.6748,
+    "ppl": 39.44,
+    "tokens_evaluated": 262144
+  },
+  "wikitext103_test": {
+    "loss": 4.3218,
+    "ppl": 75.32,
+    "tokens_evaluated": 262144
+  },
+  "hellaswag_200": {
+    "correct_raw": 68,
+    "correct_norm": 78,
+    "total": 200,
+    "acc_raw_pct": 34.0,
+    "acc_norm_pct": 39.0
+  },
+  "hellaswag_500": {
+    "correct_raw": 166,
+    "correct_norm": 182,
+    "total": 500,
+    "acc_raw_pct": 33.2,
+    "acc_norm_pct": 36.4
+  },
+  "arc_easy_200": {
+    "correct_raw": 70,
+    "correct_norm": 45,
+    "total": 200,
+    "acc_raw_pct": 35.0,
+    "acc_norm_pct": 22.5
+  },
+  "arc_easy_500": {
+    "correct_raw": 210,
+    "correct_norm": 158,
+    "total": 500,
+    "acc_raw_pct": 42.0,
+    "acc_norm_pct": 31.6
+  },
+  "arc_challenge_299": {
+    "correct_raw": 54,
+    "correct_norm": 75,
+    "total": 299,
+    "acc_raw_pct": 18.06,
+    "acc_norm_pct": 25.08
+  },
+  "openbookqa_500": {
+    "correct_raw": 72,
+    "correct_norm": 133,
+    "total": 500,
+    "acc_raw_pct": 14.4,
+    "acc_norm_pct": 26.6
+  },
+  "piqa_500": {
+    "correct_raw": 297,
+    "correct_norm": 291,
+    "total": 500,
+    "acc_raw_pct": 59.4,
+    "acc_norm_pct": 58.2
+  },
+  "winogrande_500": {
+    "correct_raw": 248,
+    "correct_norm": 252,
+    "total": 500,
+    "acc_raw_pct": 49.6,
+    "acc_norm_pct": 50.4
+  },
+  "lambada_500": {
+    "correct": 91,
+    "total": 500,
+    "acc_pct": 18.2,
+    "target_ppl": 124.4
+  },
+  "test_time_loop_scaling": [
+    {
+      "loops": 1,
+      "effective_layers": 3,
+      "fineweb_loss": 6.8327,
+      "fineweb_ppl": 927.68,
+      "wikitext103_ppl": 2453.28,
+      "eval_s": 0.62,
+      "arc_easy_200_norm": 16.5,
+      "arc_easy_200_raw": 31.0,
+      "hellaswag_200_norm": 31.5
+    },
+    {
+      "loops": 2,
+      "effective_layers": 6,
+      "fineweb_loss": 5.791,
+      "fineweb_ppl": 327.35,
+      "wikitext103_ppl": 966.9,
+      "eval_s": 0.56,
+      "arc_easy_200_norm": 19.5,
+      "arc_easy_200_raw": 27.5,
+      "hellaswag_200_norm": 33.0
+    },
+    {
+      "loops": 3,
+      "effective_layers": 9,
+      "fineweb_loss": 5.0923,
+      "fineweb_ppl": 162.77,
+      "wikitext103_ppl": 526.23,
+      "eval_s": 0.82,
+      "arc_easy_200_norm": 18.0,
+      "arc_easy_200_raw": 27.5,
+      "hellaswag_200_norm": 31.0
+    },
+    {
+      "loops": 4,
+      "effective_layers": 12,
+      "fineweb_loss": 4.452,
+      "fineweb_ppl": 85.8,
+      "wikitext103_ppl": 256.71,
+      "eval_s": 0.96,
+      "arc_easy_200_norm": 19.5,
+      "arc_easy_200_raw": 31.0,
+      "hellaswag_200_norm": 32.0
+    },
+    {
+      "loops": 5,
+      "effective_layers": 15,
+      "fineweb_loss": 3.6516,
+      "fineweb_ppl": 38.54,
+      "wikitext103_ppl": 73.51,
+      "eval_s": 1.0,
+      "arc_easy_200_norm": 22.5,
+      "arc_easy_200_raw": 35.0,
+      "hellaswag_200_norm": 39.0
+    },
+    {
+      "loops": 6,
+      "effective_layers": 18,
+      "fineweb_loss": 4.1396,
+      "fineweb_ppl": 62.78,
+      "wikitext103_ppl": 148.47,
+      "eval_s": 1.23,
+      "arc_easy_200_norm": 26.0,
+      "arc_easy_200_raw": 36.0,
+      "hellaswag_200_norm": 39.5
+    },
+    {
+      "loops": 7,
+      "effective_layers": 21,
+      "fineweb_loss": 4.9266,
+      "fineweb_ppl": 137.91,
+      "wikitext103_ppl": 380.84,
+      "eval_s": 1.22,
+      "arc_easy_200_norm": 26.0,
+      "arc_easy_200_raw": 39.0,
+      "hellaswag_200_norm": 40.5
+    },
+    {
+      "loops": 8,
+      "effective_layers": 24,
+      "fineweb_loss": 6.0246,
+      "fineweb_ppl": 413.48,
+      "wikitext103_ppl": 997.52,
+      "eval_s": 1.35,
+      "arc_easy_200_norm": 24.5,
+      "arc_easy_200_raw": 36.5,
+      "hellaswag_200_norm": 37.0
+    },
+    {
+      "loops": 10,
+      "effective_layers": 30,
+      "fineweb_loss": 7.3208,
+      "fineweb_ppl": 1511.48,
+      "wikitext103_ppl": 2760.35,
+      "eval_s": 1.48
+    }
+  ],
+  "loop_dynamics": {
+    "inj_gate_sigmoids": [
+      0.2689,
+      0.2689,
+      0.2822,
+      0.5756,
+      0.7311
+    ],
+    "attn_scales": [
+      [
+        0.2002,
+        0.5,
+        0.5
+      ],
+      [
+        0.2539,
+        0.4609,
+        0.5
+      ],
+      [
+        0.2793,
+        0.5,
+        0.5
+      ],
+      [
+        0.291,
+        0.5,
+        0.5
+      ],
+      [
+        0.498,
+        0.3184,
+        0.4277
+      ]
+    ],
+    "mlp_scales": [
+      [
+        0.377,
+        0.4375,
+        0.5
+      ],
+      [
+        0.4375,
+        0.5,
+        0.4746
+      ],
+      [
+        0.4844,
+        0.5,
+        0.459
+      ],
+      [
+        0.4668,
+        0.4941,
+        0.4688
+      ],
+      [
+        0.4609,
+        0.5,
+        0.5
+      ]
+    ],
+    "loop_deltas_k5": [
+      1.5008,
+      0.4262,
+      0.3508,
+      0.5511,
+      0.8063
+    ],
+    "loop_deltas_k8": [
+      1.5008,
+      0.4262,
+      0.3508,
+      0.5511,
+      0.8063,
+      0.4146,
+      0.3454,
+      0.3141
+    ]
+  },
+  "sample_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically,",
+      "completion": " photosynthetic plants convert sunlight into a chemical energy called ATP. ATP is a key ingredient in many foods including bread, pasta, vegetables, and whole grains.\nA plant's ATP is the energy that provides the plant with energy. ATP is converted into ATP by the plant's body, which is made up of carbon dioxide, hydrogen, oxygen, and nitrogen gas.\nCarbohydrates are an important part of the food chain, and they play a crucial role in maintaining the health and well-being of the plant. They help the plant maintain its energy levels, such as potassium, sodium, and phosphorous.\nThe chemical energy stored in carbohydrates is stored in the photosynthetic plant. The photosynthetic plant produces a variety of photosynthetic compounds, including glucose, glycer",
+      "full_text": "Photosynthesis is the biological process by which plants convert sunlight into chemical energy. Specifically, photosynthetic plants convert sunlight into a chemical energy called ATP. ATP is a key ingredient in many foods including bread, pasta, vegetables, and whole grains.\nA plant's ATP is the energy that provides the plant with energy. ATP is converted into ATP by the plant's body, which is made up of carbon dioxide, hydrogen, oxygen, and nitrogen gas.\nCarbohydrates are an important part of the food chain, and they play a crucial role in maintaining the health and well-being of the plant. They help the plant maintain its energy levels, such as potassium, sodium, and phosphorous.\nThe chemical energy stored in carbohydrates is stored in the photosynthetic plant. The photosynthetic plant produces a variety of photosynthetic compounds, including glucose, glycer",
+      "prompt_tokens": 17,
+      "generated_tokens": 160,
+      "prefill_ms": 64.4,
+      "decode_tok_s": 56.1,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "In computer science, a hash table achieves O(1) average lookup time because",
+      "completion": " there is no difference between the two. This is achieved by taking the average of the two hash values and then performing a weighted average calculation on each hash value.\n\nThe main idea behind this approach is to use a weighted average calculation, which is the sum of the weights of the data. The formula for calculating the weighted average calculation is:\n\n$$\n\\text{average} = \\frac{\\sum_{i=1}^{n} x_i}{\\left( \\begin{array}{ccc} 0 & 1 \\\\ 0 & -1 \\end{array}\\right)^2\n$$\n\nwhere $x_i$ are the weights, $y_i$ are the weights, and $z_i$ are the weights.\n\nLet's",
+      "full_text": "In computer science, a hash table achieves O(1) average lookup time because there is no difference between the two. This is achieved by taking the average of the two hash values and then performing a weighted average calculation on each hash value.\n\nThe main idea behind this approach is to use a weighted average calculation, which is the sum of the weights of the data. The formula for calculating the weighted average calculation is:\n\n$$\n\\text{average} = \\frac{\\sum_{i=1}^{n} x_i}{\\left( \\begin{array}{ccc} 0 & 1 \\\\ 0 & -1 \\end{array}\\right)^2\n$$\n\nwhere $x_i$ are the weights, $y_i$ are the weights, and $z_i$ are the weights.\n\nLet's",
+      "prompt_tokens": 16,
+      "generated_tokens": 160,
+      "prefill_ms": 16.7,
+      "decode_tok_s": 47.8,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "The Industrial Revolution transformed human society in the 18th and 19th centuries by",
+      "completion": " providing labor opportunities for workers. It was a period of industrialization, industrialization, and social change that marked the beginning of industrial revolution.\nIn 1814, the First World War began to take place. The war was fought between Britain and France and was fought through the idea of a \"poverty\" to be created. This meant that they were forced to fight to make ends meet. This meant that the war would be fought with peace and stability.\nAs the war progressed, some people started to feel threatened by the war. They began to worry about the consequences of the war. These are the same things that happened in the United States during this time.\nThe United States was one of the most powerful countries in the history of the world. It had a strong military and social system",
+      "full_text": "The Industrial Revolution transformed human society in the 18th and 19th centuries by providing labor opportunities for workers. It was a period of industrialization, industrialization, and social change that marked the beginning of industrial revolution.\nIn 1814, the First World War began to take place. The war was fought between Britain and France and was fought through the idea of a \"poverty\" to be created. This meant that they were forced to fight to make ends meet. This meant that the war would be fought with peace and stability.\nAs the war progressed, some people started to feel threatened by the war. They began to worry about the consequences of the war. These are the same things that happened in the United States during this time.\nThe United States was one of the most powerful countries in the history of the world. It had a strong military and social system",
+      "prompt_tokens": 15,
+      "generated_tokens": 160,
+      "prefill_ms": 18.2,
+      "decode_tok_s": 50.1,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1.",
+      "completion": " First, take the square root of both sides.\n2. Then, add both sides together.\n3. Multiply both sides by 3 to get the answer.\n4. Simplify the expression.\n5. Simplify.\n6. Simplify.\n7. Add the terms of the quadratic equation and simplify.\n8. Solve the equation.\n9. Simplify.\n10. Simplify.\n11. Solve the equation.\n12. Simplify.\n13. Simplify.\n14. Simplify.\n15. Simplify.\n16. Simplify.\n17. Simplify.\n18. Simplify.\n19. Simplify.\n20. Simplify.\n21. Simplify.\n22",
+      "full_text": "To solve a quadratic equation ax^2 + bx + c = 0, we complete the square step by step:\n1. First, take the square root of both sides.\n2. Then, add both sides together.\n3. Multiply both sides by 3 to get the answer.\n4. Simplify the expression.\n5. Simplify.\n6. Simplify.\n7. Add the terms of the quadratic equation and simplify.\n8. Solve the equation.\n9. Simplify.\n10. Simplify.\n11. Solve the equation.\n12. Simplify.\n13. Simplify.\n14. Simplify.\n15. Simplify.\n16. Simplify.\n17. Simplify.\n18. Simplify.\n19. Simplify.\n20. Simplify.\n21. Simplify.\n22",
+      "prompt_tokens": 29,
+      "generated_tokens": 160,
+      "prefill_ms": 15.0,
+      "decode_tok_s": 50.6,
+      "active_loops": 5,
+      "effective_layers": 15
+    },
+    {
+      "prompt": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n",
+      "completion": "    # Check if the array is in the sorted list\n    if array[i] > target:\n        return target\n```\nIn this code, we first calculate the number of elements in the array using the `numpy.arange()` function. We then check if the array is in the sorted list and if it is in the sorted list. If it is, we use the `num_arr` function to count the number of elements in the array. Otherwise, we use the `array()` function to find the index of the item in the array.\n\n### Calculating the Index\n\nThe next step is to calculate the index of the target in the sorted list. This can be done using the",
+      "full_text": "def binary_search(arr, target):\n    \"\"\"Return the index of target in sorted list arr, or -1 if not found.\"\"\"\n    # Check if the array is in the sorted list\n    if array[i] > target:\n        return target\n```\nIn this code, we first calculate the number of elements in the array using the `numpy.arange()` function. We then check if the array is in the sorted list and if it is in the sorted list. If it is, we use the `num_arr` function to count the number of elements in the array. Otherwise, we use the `array()` function to find the index of the item in the array.\n\n### Calculating the Index\n\nThe next step is to calculate the index of the target in the sorted list. This can be done using the",
+      "prompt_tokens": 33,
+      "generated_tokens": 160,
+      "prefill_ms": 17.0,
+      "decode_tok_s": 50.8,
+      "active_loops": 5,
+      "effective_layers": 15
+    }
+  ],
+  "avg_decode_tok_s": 51.1,
+  "eval_elapsed_s": 404.2
+}
